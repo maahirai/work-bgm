@@ -10,46 +10,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Work BGM" />
   <meta name="application-name" content="Work BGM" />
-  <title>Work BGM</title>
-
+  <title>Work BGM Launcher</title>
   <style>
     /* =========================================================
-       デザイントークン & リセット（外部依存ゼロ・ネイティブスクロール優先）
+       基本リセット & ネイティブ縦スクロール保証
+       html / body に overflow や height 固定を一切指定しない
        ========================================================= */
-    :root {
-      --bg-canvas: #0b0f19;
-      --bg-header: rgba(15, 23, 42, 0.94);
-      --bg-card: #131b2e;
-      --bg-card-hover: #1a2540;
-      --bg-surface: #0f1626;
-      --border-subtle: #24324a;
-      --border-strong: #3b4f70;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent-cyan: #22d3ee;
-      --accent-indigo: #818cf8;
-      --accent-amber: #fbbf24;
-      --accent-rose: #fb7185;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 16px;
-      --radius-pill: 9999px;
-    }
-
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    /* スマホの縦スクロールを阻害しない最小限の指定 */
     html, body {
       margin: 0;
       padding: 0;
-      overflow-y: auto;
-      overflow-x: clip;
-      -webkit-overflow-scrolling: touch;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
+      background: #0f172a;
+      color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
       font-size: 15px;
       line-height: 1.45;
@@ -57,13 +32,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    img, svg {
+      max-width: 100%;
+      display: block;
+    }
+
     button, a, input {
       font-family: inherit;
       color: inherit;
-    }
-
-    button, a {
-      touch-action: manipulation;
     }
 
     a {
@@ -71,35 +47,26 @@
     }
 
     /* =========================================================
-       メインコンテナ（高さ固定・overflow指定なし）
+       アプリ全体コンテナ
        ========================================================= */
-    .app-container {
+    .app-wrap {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding-bottom: max(32px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 12px max(32px, env(safe-area-inset-bottom));
     }
 
     /* =========================================================
-       コンパクトなスティッキーヘッダー
+       コンパクトなトップヘッダー（通常フロー配置）
        ========================================================= */
-    .sticky-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg-header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
-    }
-
-    .header-top {
+    .top-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 12px;
     }
 
     .brand {
@@ -109,19 +76,16 @@
       min-width: 0;
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: #0f172a;
+    .brand-svg {
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
-      display: block;
+      border-radius: 8px;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.01em;
       white-space: nowrap;
@@ -136,13 +100,13 @@
       flex-shrink: 0;
     }
 
-    .btn-compact {
-      min-height: 38px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
+    .pill-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
       font-size: 12px;
       font-weight: 700;
       display: inline-flex;
@@ -153,66 +117,63 @@
       white-space: nowrap;
     }
 
-    .btn-compact:active {
+    .pill-btn:active {
       transform: scale(0.96);
     }
 
-    .btn-compact-primary {
-      background: var(--text-primary);
-      color: #0b0f19;
-      border-color: var(--text-primary);
+    .pill-btn-accent {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-color: transparent;
+      color: #0f172a;
     }
 
-    /* 横スクロール行（縦スクロールを妨げない標準挙動） */
-    .h-scroll-row {
+    /* =========================================================
+       横スクロールチップ行（縦スワイプもそのまま通す）
+       ========================================================= */
+    .chip-row {
       display: flex;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 2px;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding: 2px 0 8px;
     }
 
-    .h-scroll-row::-webkit-scrollbar {
+    .chip-row::-webkit-scrollbar {
       display: none;
     }
 
-    .filter-pill {
+    .filter-chip {
       flex-shrink: 0;
       min-height: 32px;
-      padding: 0 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .filter-pill.is-active {
-      background: var(--accent-cyan);
-      border-color: var(--accent-cyan);
-      color: #0b0f19;
+    .filter-chip.is-active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #0f172a;
       font-weight: 800;
     }
 
-    /* =========================================================
-       カテゴリタブ行
-       ========================================================= */
-    .category-bar {
-      padding: 10px 12px 4px;
-    }
-
-    .cat-pill {
+    .cat-chip {
       flex-shrink: 0;
       min-height: 36px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
@@ -221,39 +182,31 @@
       cursor: pointer;
     }
 
-    .cat-pill.is-active {
-      background: var(--text-primary);
-      border-color: var(--text-primary);
-      color: #0b0f19;
+    .cat-chip.is-active {
+      background: #818cf8;
+      border-color: #818cf8;
+      color: #0f172a;
       font-weight: 800;
     }
 
-    .cat-badge {
+    .cat-count {
       font-size: 11px;
       font-weight: 700;
       padding: 1px 6px;
-      border-radius: var(--radius-pill);
-      background: rgba(148, 163, 184, 0.22);
-    }
-
-    .cat-pill.is-active .cat-badge {
-      background: rgba(11, 15, 25, 0.16);
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.35);
+      color: inherit;
     }
 
     /* =========================================================
-       メインコンテンツ & 24ジャンルグリッド
+       24ジャンル レスポンシブグリッド
        ========================================================= */
-    .main-content {
-      padding: 10px 12px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
     .genre-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      margin-top: 6px;
+      margin-bottom: 20px;
     }
 
     @media (min-width: 640px) {
@@ -263,7 +216,7 @@
       }
     }
 
-    @media (min-width: 920px) {
+    @media (min-width: 900px) {
       .genre-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
@@ -273,21 +226,21 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 126px;
+      gap: 8px;
+      min-height: 110px;
       padding: 11px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      border-radius: 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      max-width: 100%;
     }
 
-    .genre-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-strong);
+    .genre-card:active {
+      background: #273549;
     }
 
     .genre-card.is-pinned {
-      border-color: var(--accent-amber);
+      border-color: #fbbf24;
     }
 
     .card-top {
@@ -295,187 +248,134 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 4px;
-      margin-bottom: 6px;
     }
 
-    .genre-emoji {
-      font-size: 22px;
-      line-height: 1.1;
-    }
-
-    .card-btns {
+    .card-title-wrap {
       display: flex;
       align-items: center;
-      gap: 4px;
-      margin-top: -3px;
-      margin-right: -3px;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
     }
 
-    .card-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
+    .card-emoji {
+      font-size: 18px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      margin: 0;
       font-size: 13px;
+      font-weight: 800;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      padding: 0;
     }
 
-    .card-icon-btn:active {
-      transform: scale(0.9);
-    }
-
-    .card-icon-btn.is-pinned {
-      color: var(--accent-amber);
-      border-color: var(--accent-amber);
+    .icon-btn.is-pinned {
+      color: #fbbf24;
+      border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.14);
     }
 
-    .genre-name {
-      margin: 0 0 2px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .genre-vibe {
-      margin: 0 0 7px;
-      font-size: 11px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .genre-query {
+    .card-query {
+      margin: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 4px 6px;
-      white-space: nowrap;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #94a3b8;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 7px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
     }
 
-    .empty-state {
+    .empty-msg {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 32px 16px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px dashed var(--border-strong);
-      color: var(--text-secondary);
+      padding: 28px 16px;
+      border-radius: 14px;
+      background: #1e293b;
+      border: 1px dashed #334155;
+      color: #94a3b8;
       font-size: 13px;
     }
 
     /* =========================================================
-       マイお気に入り & PWA書き出しセクション
+       折りたたみセクション（マイお気に入り / PWAファイル書き出し）
        ========================================================= */
-    .section-box {
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 14px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .inline-details {
+    .accordion {
+      border-radius: 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
       margin-bottom: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      max-width: 100%;
     }
 
-    .inline-summary {
+    .accordion summary {
       list-style: none;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .inline-summary::-webkit-details-marker {
+    .accordion summary::-webkit-details-marker {
       display: none;
     }
 
-    .fav-form {
-      padding: 0 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .input-field {
-      width: 100%;
-      min-height: 42px;
-      padding: 8px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 14px;
-    }
-
-    .input-field:focus {
-      outline: 2px solid var(--accent-cyan);
-      outline-offset: -1px;
-    }
-
-    .input-field::placeholder {
-      color: var(--text-muted);
-    }
-
-    .btn-full {
-      min-height: 42px;
-      border-radius: var(--radius-sm);
-      border: none;
-      background: var(--text-primary);
-      color: #0b0f19;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
+    .accordion-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid #334155;
     }
 
     .fav-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin: 12px 0;
     }
 
     .fav-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px 8px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
     }
 
     .fav-link {
@@ -483,34 +383,34 @@
       min-width: 0;
     }
 
-    .fav-title {
+    .fav-name {
       display: block;
       font-size: 13px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: #f1f5f9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .fav-meta {
+    .fav-sub {
       display: block;
       font-size: 11px;
-      color: var(--text-secondary);
+      color: #94a3b8;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 2px;
     }
 
-    .btn-del {
-      width: 36px;
-      height: 36px;
+    .del-btn {
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-secondary);
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
       font-size: 16px;
       cursor: pointer;
       display: inline-flex;
@@ -518,200 +418,181 @@
       justify-content: center;
     }
 
-    .btn-del:hover {
-      color: var(--accent-rose);
-      border-color: var(--accent-rose);
+    .fav-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .hint-text {
-      margin: 0;
+    .text-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 14px;
+    }
+
+    .text-input:focus {
+      outline: 2px solid #38bdf8;
+      outline-offset: -1px;
+    }
+
+    .submit-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .note-text {
+      margin: 10px 0;
       font-size: 12px;
-      color: var(--text-secondary);
+      color: #94a3b8;
       line-height: 1.5;
     }
 
-    /* フッター PWA書き出し */
-    .pwa-details {
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .pwa-summary {
-      list-style: none;
-      padding: 13px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .pwa-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .pwa-body {
-      padding: 0 14px 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .pwa-note {
-      margin: 10px 0 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .pwa-note code {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+    .note-text code {
+      background: #0f172a;
+      border: 1px solid #334155;
       padding: 1px 5px;
       border-radius: 5px;
+      color: #f1f5f9;
       font-size: 11px;
-      color: var(--text-primary);
     }
 
-    .pwa-btn-grid {
+    .pwa-btns {
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
     }
 
     @media (min-width: 480px) {
-      .pwa-btn-grid {
+      .pwa-btns {
         grid-template-columns: 1fr 1fr;
       }
     }
 
-    .btn-pwa {
-      min-height: 42px;
+    .pwa-btn {
+      min-height: 40px;
       padding: 0 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f1f5f9;
       font-size: 13px;
       font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
       cursor: pointer;
     }
 
     /* =========================================================
-       トースト通知（非表示時は display: none、操作阻害なし）
+       トースト通知（非表示時は display: none、表示時も操作を妨げない）
        ========================================================= */
     .toast {
       display: none;
       position: fixed;
       left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      bottom: max(16px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
       pointer-events: none;
       z-index: 50;
       max-width: 90vw;
-      padding: 9px 15px;
-      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      border-radius: 9999px;
       background: #0f172a;
-      border: 1px solid var(--accent-cyan);
-      color: var(--text-primary);
+      border: 1px solid #38bdf8;
+      color: #f1f5f9;
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .toast.is-visible {
+    .toast.is-show {
       display: block;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- コンパクトなスティッキーヘッダー -->
-    <header class="sticky-header">
-      <div class="header-top">
-        <div class="brand">
-          <img id="headerBrandIcon" class="brand-icon" alt="Work BGM Icon" width="34" height="34" />
-          <h1 class="brand-title">Work BGM</h1>
-        </div>
-        <div class="header-actions">
-          <button type="button" id="shuffleAllBtn" class="btn-compact">🔄 全ワード変更</button>
-          <button type="button" id="randomPlayBtn" class="btn-compact btn-compact-primary">🎲 おまかせ</button>
-        </div>
+  <div class="app-wrap">
+    <!-- コンパクトなトップヘッダー（インラインSVGロゴ） -->
+    <header class="top-header">
+      <div class="brand">
+        <svg class="brand-svg" viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="url(#logoBg)" />
+          <path d="M16 34 A16 16 0 0 1 48 34" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+          <rect x="12" y="31" width="7" height="16" rx="3.5" fill="#0f172a" />
+          <rect x="45" y="31" width="7" height="16" rx="3.5" fill="#0f172a" />
+          <rect x="24" y="34" width="3.5" height="11" rx="1.75" fill="#0f172a" />
+          <rect x="30.25" y="28" width="3.5" height="17" rx="1.75" fill="#0f172a" />
+          <rect x="36.5" y="32" width="3.5" height="13" rx="1.75" fill="#0f172a" />
+        </svg>
+        <h1 class="brand-title">Work BGM</h1>
       </div>
-
-      <!-- YouTube検索フィルタバー -->
-      <nav id="filterBar" class="h-scroll-row" aria-label="YouTube検索フィルタ"></nav>
+      <div class="header-actions">
+        <button type="button" id="shuffleAllBtn" class="pill-btn">🔄 全ワード変更</button>
+        <button type="button" id="randomPlayBtn" class="pill-btn pill-btn-accent">🎲 おまかせ</button>
+      </div>
     </header>
 
-    <!-- カテゴリタブ行 -->
-    <nav id="categoryBar" class="h-scroll-row category-bar" aria-label="ジャンルカテゴリ"></nav>
+    <!-- YouTube フィルタバー -->
+    <nav id="filterBar" class="chip-row" aria-label="YouTube検索フィルタ"></nav>
 
-    <!-- メインコンテンツ -->
-    <main class="main-content">
-      <!-- 24ジャンルグリッド -->
-      <section aria-label="作業用BGMジャンル一覧">
-        <div id="genreGrid" class="genre-grid"></div>
-      </section>
+    <!-- カテゴリタブバー -->
+    <nav id="categoryBar" class="chip-row" aria-label="ジャンルカテゴリ"></nav>
 
-      <!-- マイお気に入り（インライン折りたたみフォーム） -->
-      <section class="section-box" aria-label="マイお気に入り">
-        <div class="section-header">
-          <h2 class="section-title">⭐ マイお気に入り</h2>
-        </div>
+    <!-- 24ジャンルグリッド -->
+    <main>
+      <section id="genreGrid" class="genre-grid" aria-label="作業用BGMジャンル一覧"></section>
 
-        <details id="favFormDetails" class="inline-details">
-          <summary class="inline-summary">
-            <span>＋ URL / 検索ワードを追加</span>
-            <span>▼</span>
-          </summary>
+      <!-- マイお気に入り（折りたたみ） -->
+      <details id="favAccordion" class="accordion">
+        <summary>
+          <span>★ マイお気に入り</span>
+          <span>▼</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="favList" class="fav-list"></div>
           <form id="favForm" class="fav-form">
-            <input
-              type="text"
-              id="favTitleInput"
-              class="input-field"
-              placeholder="ラベル（例：お気に入りJazzライブ）"
-              required
-            />
-            <input
-              type="text"
-              id="favTargetInput"
-              class="input-field"
-              placeholder="YouTubeのURL または 検索キーワード"
-              required
-            />
-            <p class="hint-text">URLならそのまま開き、キーワードなら選択中のYouTubeフィルタ付きで検索します。</p>
-            <button type="submit" class="btn-full">お気に入りに保存</button>
+            <input type="text" id="favNameInput" class="text-input" placeholder="名前（例：お気に入りJazz）" required />
+            <input type="text" id="favTargetInput" class="text-input" placeholder="YouTube URL または 検索キーワード" required />
+            <p class="note-text">http/https から始まる場合は直接開き、それ以外は選択中のYouTubeフィルタ付きで検索します。</p>
+            <button type="submit" class="submit-btn">＋ お気に入りに追加</button>
           </form>
-        </details>
+        </div>
+      </details>
 
-        <div id="favList" class="fav-list"></div>
-      </section>
-
-      <!-- フッター：PWAファイル書き出し -->
-      <footer>
-        <details class="pwa-details">
-          <summary class="pwa-summary">
-            <span>⚙️ PWAファイル書き出し</span>
-            <span>▼</span>
-          </summary>
-          <div class="pwa-body">
-            <p class="pwa-note">
-              Braveのホーム画面追加で全画面（standalone）にならない場合は、下の2ファイルをダウンロードしてGitHub上の <code>index.html</code> と同じフォルダにアップロードしてください。
-            </p>
-            <div class="pwa-btn-grid">
-              <button type="button" id="downloadManifestBtn" class="btn-pwa">📄 manifest.json を保存</button>
-              <button type="button" id="downloadIconBtn" class="btn-pwa">🖼️ icon-512.png を保存</button>
-            </div>
+      <!-- PWAファイル書き出し（折りたたみ） -->
+      <details class="accordion">
+        <summary>
+          <span>⚙️ PWAファイル書き出し</span>
+          <span>▼</span>
+        </summary>
+        <div class="accordion-body">
+          <p class="note-text">
+            ホーム画面追加時に全画面アプリとして起動したい場合は、下の2ファイルを保存して GitHub 上の <code>index.html</code> と同じフォルダにアップロードしてください。
+          </p>
+          <div class="pwa-btns">
+            <button type="button" id="dlManifestBtn" class="pwa-btn">📄 manifest.json を保存</button>
+            <button type="button" id="dlIconBtn" class="pwa-btn">🖼️ icon-512.png を保存</button>
           </div>
-        </details>
-      </footer>
+        </div>
+      </details>
     </main>
   </div>
 
@@ -723,52 +604,50 @@
       "use strict";
 
       /* =========================================================
-         1. データ定義（YouTubeフィルタ・カテゴリ・全24ジャンル×4ワード）
+         1. データ定義（YouTubeフィルタ・カテゴリ・全24ジャンル）
          ========================================================= */
-      const YT_FILTERS = [
-        { id: "long",     label: "20分以上",   sp: "EgIYAg%3D%3D" },
-        { id: "live",     label: "ライブ",     sp: "EgJAAQ%3D%3D" },
-        { id: "playlist", label: "プレイリスト", sp: "EgIQAw%3D%3D" },
-        { id: "newest",   label: "新着順",     sp: "CAI%3D" },
+      var YT_FILTERS = [
+        { id: "long",     label: "20分以上",   sp: "&sp=EgIYAg%3D%3D" },
+        { id: "live",     label: "ライブ",     sp: "&sp=EgJAAQ%3D%3D" },
+        { id: "playlist", label: "プレイリスト", sp: "&sp=EgIQAw%3D%3D" },
+        { id: "newest",   label: "新着順",     sp: "&sp=CAI%3D" },
         { id: "none",     label: "指定なし",   sp: "" }
       ];
 
-      const CATEGORIES = [
-        { id: "all",        label: "すべて" },
+      var CATEGORIES = [
+        { id: "all",        label: "すべて (24)" },
         { id: "pinned",     label: "★ ピン留め" },
         { id: "classic",    label: "定番" },
         { id: "focus",      label: "集中" },
         { id: "electronic", label: "電子" },
-        { id: "world",      label: "民族・融合" },
+        { id: "world",      label: "民族・他" },
         { id: "nature",     label: "環境音" }
       ];
 
-      const GENRES = [
-        // 定番 (classic)
+      var GENRES = [
+        // 定番
         {
           id: "jazz",
           category: "classic",
           emoji: "🎷",
           name: "ジャズ",
-          vibe: "定番・落ち着いた集中",
           queries: [
-            "relaxing jazz instrumental study",
-            "coffee shop jazz piano saxophone",
-            "late night smooth jazz instrumental",
-            "cool jazz quartet no vocals"
+            "instrumental jazz work music",
+            "coffee shop smooth jazz no vocals",
+            "dark academia jazz study",
+            "cool jazz trumpet saxophone instrumental"
           ]
         },
         {
           id: "bossa",
           category: "classic",
-          emoji: "☕",
+          emoji: "🌴",
           name: "ボサノバ",
-          vibe: "軽快・カフェ気分",
           queries: [
-            "bossa nova instrumental cafe work",
-            "relaxing brazilian bossa nova guitar",
-            "acoustic bossa nova coffee jazz",
-            "smooth bossa nova piano no vocals"
+            "bossa nova instrumental cafe music",
+            "acoustic bossa nova guitar work",
+            "rio de janeiro bossa nova instrumental",
+            "smooth bossa nova piano study"
           ]
         },
         {
@@ -776,9 +655,767 @@
           category: "classic",
           emoji: "🎹",
           name: "ピアノ",
-          vibe: "静か・定番インスト",
           queries: [
-            "peaceful piano instrumental focus",
-            "neoclassical piano study music",
-            "minimal solo piano work",
-            "soft ambient piano no vocal
+            "peaceful solo piano study music",
+            "minimalist piano focus work",
+            "emotional instrumental piano mix",
+            "rainy day solo piano concentration"
+          ]
+        },
+        {
+          id: "classical",
+          category: "classic",
+          emoji: "🎻",
+          name: "クラシック",
+          queries: [
+            "baroque classical music for deep focus",
+            "debussy satie peaceful classical study",
+            "string quartet instrumental work",
+            "classical music for reading concentration"
+          ]
+        },
+        {
+          id: "acoustic",
+          category: "classic",
+          emoji: "🎸",
+          name: "アコギ",
+          queries: [
+            "fingerstyle acoustic guitar instrumental study",
+            "peaceful acoustic guitar background work",
+            "nylon string guitar ambient focus",
+            "solo acoustic guitar relaxing mix"
+          ]
+        },
+        {
+          id: "lofi",
+          category: "classic",
+          emoji: "☕",
+          name: "ローファイ",
+          queries: [
+            "lofi hip hop instrumental study no vocals",
+            "chillhop jazzhop beats work mix",
+            "late night lofi beats coding",
+            "ambient lofi chill study"
+          ]
+        },
+        // 集中
+        {
+          id: "game_ost",
+          category: "focus",
+          emoji: "🎮",
+          name: "ゲームOST",
+          queries: [
+            "video game ambient music study",
+            "peaceful rpg town music mix",
+            "nintendo relaxing soundtrack focus",
+            "video game music for deep work"
+          ]
+        },
+        {
+          id: "film_score",
+          category: "focus",
+          emoji: "🎬",
+          name: "映画サントラ",
+          queries: [
+            "cinematic orchestral score focus work",
+            "epic instrumental soundtrack study no vocals",
+            "calm movie soundtrack piano strings",
+            "sci fi ambient film score concentration"
+          ]
+        },
+        {
+          id: "ambient",
+          category: "focus",
+          emoji: "🌌",
+          name: "アンビエント",
+          queries: [
+            "deep focus space ambient music",
+            "floating ambient soundscape work",
+            "dark ambient concentration study",
+            "minimal ambient drone deep work"
+          ]
+        },
+        {
+          id: "postrock",
+          category: "focus",
+          emoji: "⚡",
+          name: "ポストロック",
+          queries: [
+            "instrumental post rock playlist study",
+            "ambient post rock focus work",
+            "melodic post rock no vocals mix",
+            "atmospheric post rock concentration"
+          ]
+        },
+        {
+          id: "modern_classical",
+          category: "focus",
+          emoji: "🎼",
+          name: "現代音楽",
+          queries: [
+            "neoclassical instrumental focus music",
+            "modern classical piano cello study",
+            "minimalist orchestral ambient work",
+            "contemporary classical deep focus"
+          ]
+        },
+        // 電子
+        {
+          id: "deep_house",
+          category: "electronic",
+          emoji: "🎧",
+          name: "ディープハウス",
+          queries: [
+            "deep house mix no vocals work",
+            "melodic deep house study focus",
+            "organic deep house instrumental set",
+            "chill deep house coding mix"
+          ]
+        },
+        {
+          id: "prog_house",
+          category: "electronic",
+          emoji: "🚀",
+          name: "プログレハウス",
+          queries: [
+            "melodic progressive house work mix",
+            "deep progressive house instrumental set",
+            "atmospheric progressive house focus",
+            "chill progressive house coding"
+          ]
+        },
+        {
+          id: "synthwave",
+          category: "electronic",
+          emoji: "🌆",
+          name: "シンセウェーブ",
+          queries: [
+            "chillwave synthwave work mix no vocals",
+            "ambient synthwave coding focus",
+            "retro space synthwave instrumental",
+            "darksynth cyberpunk focus mix"
+          ]
+        },
+        {
+          id: "minimal_techno",
+          category: "electronic",
+          emoji: "🎛️",
+          name: "ミニマルテクノ",
+          queries: [
+            "minimal techno focus mix work",
+            "dub techno ambient study set",
+            "hypnotic minimal electronic coding",
+            "ambient idm focus music"
+          ]
+        },
+        {
+          id: "liquid_dnb",
+          category: "electronic",
+          emoji: "🌊",
+          name: "リキッドDnB",
+          queries: [
+            "liquid drum and bass instrumental focus",
+            "atmospheric liquid dnb work mix",
+            "chill drum and bass coding no vocals",
+            "intelligent dnb ambient study"
+          ]
+        },
+        {
+          id: "downtempo",
+          category: "electronic",
+          emoji: "🛋️",
+          name: "ダウンテンポ",
+          queries: [
+            "downtempo electronic chillout work",
+            "psybient psychill focus mix",
+            "ambient trip hop instrumental study",
+            "organic downtempo mix no vocals"
+          ]
+        },
+        // 民族・他
+        {
+          id: "handpan",
+          category: "world",
+          emoji: "🛸",
+          name: "ハンドパン",
+          queries: [
+            "handpan ambient music deep focus",
+            "solo handpan meditative work",
+            "handpan and nature sounds study",
+            "relaxing hang drum instrumental"
+          ]
+        },
+        {
+          id: "celtic_nordic",
+          category: "world",
+          emoji: "🍀",
+          name: "ケルト・北欧",
+          queries: [
+            "celtic instrumental music study",
+            "nordic ambient folk focus work",
+            "fantasy tavern acoustic instrumental",
+            "irish harp flute peaceful work"
+          ]
+        },
+        {
+          id: "japanese_inst",
+          category: "world",
+          emoji: "🎋",
+          name: "和風インスト",
+          queries: [
+            "japanese traditional instrumental koto shakuhachi focus",
+            "zen shamisen ambient study music",
+            "japanese lo-fi traditional instrumental",
+            "peaceful kyoto garden instrumental music"
+          ]
+        },
+        {
+          id: "fusion",
+          category: "world",
+          emoji: "🎺",
+          name: "フュージョン",
+          queries: [
+            "japanese jazz fusion instrumental work",
+            "smooth jazz fusion guitar keyboard mix",
+            "funky instrumental jazz fusion coding",
+            "80s jazz fusion instrumental playlist"
+          ]
+        },
+        // 環境音
+        {
+          id: "rain_music",
+          category: "nature",
+          emoji: "🌧️",
+          name: "雨×音楽",
+          queries: [
+            "rain ambient guitar focus work",
+            "cyberpunk rain ambient music",
+            "rainy night jazz piano ambient",
+            "thunderstorm soft ambient focus"
+          ]
+        },
+        {
+          id: "nature_sounds",
+          category: "nature",
+          emoji: "🌲",
+          name: "自然音",
+          queries: [
+            "forest birds stream nature sounds work",
+            "crackling fireplace rain sounds study",
+            "ocean waves deep focus white noise",
+            "summer night crickets ambient nature"
+          ]
+        },
+        {
+          id: "focus_noise",
+          category: "nature",
+          emoji: "📻",
+          name: "集中ノイズ",
+          queries: [
+            "smooth brown noise deep focus",
+            "pink noise for studying concentration",
+            "airplane cabin ambient noise work",
+            "library ambience study sounds"
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. 状態管理（localStorage はすべて安全に try/catch 保護）
+         ========================================================= */
+      var STORAGE_FILTER = "work_bgm_filter_v4";
+      var STORAGE_PINS   = "work_bgm_pins_v4";
+      var STORAGE_FAVS   = "work_bgm_favs_v4";
+
+      var activeFilterId = "long";
+      var activeCategoryId = "all";
+      var pinnedIds = {};
+      var customFavs = [];
+      var queryIndices = {};
+      var toastTimer = null;
+
+      for (var i = 0; i < GENRES.length; i++) {
+        queryIndices[GENRES[i].id] = 0;
+      }
+
+      function loadState() {
+        try {
+          var savedFilter = localStorage.getItem(STORAGE_FILTER);
+          if (savedFilter) {
+            for (var f = 0; f < YT_FILTERS.length; f++) {
+              if (YT_FILTERS[f].id === savedFilter) {
+                activeFilterId = savedFilter;
+                break;
+              }
+            }
+          }
+        } catch (e) {}
+
+        try {
+          var savedPins = localStorage.getItem(STORAGE_PINS);
+          if (savedPins) {
+            var arr = JSON.parse(savedPins);
+            if (Array.isArray(arr)) {
+              for (var p = 0; p < arr.length; p++) {
+                pinnedIds[arr[p]] = true;
+              }
+            }
+          }
+        } catch (e) {}
+
+        try {
+          var savedFavs = localStorage.getItem(STORAGE_FAVS);
+          if (savedFavs) {
+            var parsedFavs = JSON.parse(savedFavs);
+            if (Array.isArray(parsedFavs)) {
+              customFavs = parsedFavs;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveFilter() {
+        try {
+          localStorage.setItem(STORAGE_FILTER, activeFilterId);
+        } catch (e) {}
+      }
+
+      function savePins() {
+        try {
+          localStorage.setItem(STORAGE_PINS, JSON.stringify(Object.keys(pinnedIds)));
+        } catch (e) {}
+      }
+
+      function saveFavs() {
+        try {
+          localStorage.setItem(STORAGE_FAVS, JSON.stringify(customFavs));
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         3. ユーティリティ
+         ========================================================= */
+      function getActiveFilterSp() {
+        for (var i = 0; i < YT_FILTERS.length; i++) {
+          if (YT_FILTERS[i].id === activeFilterId) return YT_FILTERS[i].sp;
+        }
+        return "";
+      }
+
+      function buildYouTubeUrl(query) {
+        return "https://m.youtube.com/results?search_query=" + encodeURIComponent(query.trim()) + getActiveFilterSp();
+      }
+
+      function isHttpUrl(str) {
+        return /^https?:\/\//i.test(str.trim());
+      }
+
+      function getVisibleGenres() {
+        if (activeCategoryId === "all") return GENRES;
+        if (activeCategoryId === "pinned") {
+          return GENRES.filter(function (g) { return !!pinnedIds[g.id]; });
+        }
+        return GENRES.filter(function (g) { return g.category === activeCategoryId; });
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("is-show");
+        }, 2000);
+      }
+
+      /* =========================================================
+         4. UIレンダリング（即時実行）
+         ========================================================= */
+      function renderFilterBar() {
+        var bar = document.getElementById("filterBar");
+        bar.innerHTML = "";
+        YT_FILTERS.forEach(function (f) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-chip" + (f.id === activeFilterId ? " is-active" : "");
+          btn.textContent = f.label;
+          btn.addEventListener("click", function () {
+            activeFilterId = f.id;
+            saveFilter();
+            renderFilterBar();
+            renderGenreGrid();
+            renderFavList();
+            showToast("フィルタ: " + f.label);
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderCategoryBar() {
+        var bar = document.getElementById("categoryBar");
+        bar.innerHTML = "";
+        var pinCount = Object.keys(pinnedIds).length;
+
+        CATEGORIES.forEach(function (cat) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-chip" + (cat.id === activeCategoryId ? " is-active" : "");
+
+          var textSpan = document.createElement("span");
+          textSpan.textContent = cat.label;
+          btn.appendChild(textSpan);
+
+          if (cat.id === "pinned") {
+            var countSpan = document.createElement("span");
+            countSpan.className = "cat-count";
+            countSpan.textContent = String(pinCount);
+            btn.appendChild(countSpan);
+          }
+
+          btn.addEventListener("click", function () {
+            activeCategoryId = cat.id;
+            renderCategoryBar();
+            renderGenreGrid();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderGenreGrid() {
+        var grid = document.getElementById("genreGrid");
+        grid.innerHTML = "";
+        var visible = getVisibleGenres();
+
+        if (visible.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-msg";
+          empty.textContent = "★ ピン留めされたジャンルはまだありません。カードの「☆」をタップして追加できます。";
+          grid.appendChild(empty);
+          return;
+        }
+
+        visible.forEach(function (genre) {
+          var isPinned = !!pinnedIds[genre.id];
+          var currentQuery = genre.queries[queryIndices[genre.id] || 0];
+
+          var card = document.createElement("a");
+          card.href = buildYouTubeUrl(currentQuery);
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+          card.className = "genre-card" + (isPinned ? " is-pinned" : "");
+
+          var top = document.createElement("div");
+          top.className = "card-top";
+
+          var titleWrap = document.createElement("div");
+          titleWrap.className = "card-title-wrap";
+
+          var emoji = document.createElement("span");
+          emoji.className = "card-emoji";
+          emoji.textContent = genre.emoji;
+
+          var name = document.createElement("h2");
+          name.className = "card-name";
+          name.textContent = genre.name;
+
+          titleWrap.appendChild(emoji);
+          titleWrap.appendChild(name);
+
+          var actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          var pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "icon-btn" + (isPinned ? " is-pinned" : "");
+          pinBtn.textContent = isPinned ? "★" : "☆";
+          pinBtn.setAttribute("aria-label", genre.name + "をピン留め");
+          pinBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (pinnedIds[genre.id]) {
+              delete pinnedIds[genre.id];
+              showToast(genre.name + " のピン留め解除");
+            } else {
+              pinnedIds[genre.id] = true;
+              showToast("★ " + genre.name + " をピン留め");
+            }
+            savePins();
+            renderCategoryBar();
+            renderGenreGrid();
+          });
+
+          var rerollBtn = document.createElement("button");
+          rerollBtn.type = "button";
+          rerollBtn.className = "icon-btn";
+          rerollBtn.textContent = "🔄";
+          rerollBtn.setAttribute("aria-label", genre.name + "の検索ワードを変更");
+          rerollBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            queryIndices[genre.id] = (queryIndices[genre.id] + 1) % genre.queries.length;
+            var nextQuery = genre.queries[queryIndices[genre.id]];
+            card.href = buildYouTubeUrl(nextQuery);
+            queryEl.textContent = nextQuery;
+            showToast(genre.name + " のワードを変更");
+          });
+
+          actions.appendChild(pinBtn);
+          actions.appendChild(rerollBtn);
+
+          top.appendChild(titleWrap);
+          top.appendChild(actions);
+
+          var queryEl = document.createElement("p");
+          queryEl.className = "card-query";
+          queryEl.textContent = currentQuery;
+
+          card.appendChild(top);
+          card.appendChild(queryEl);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderFavList() {
+        var list = document.getElementById("favList");
+        list.innerHTML = "";
+
+        if (customFavs.length === 0) {
+          var empty = document.createElement("p");
+          empty.className = "note-text";
+          empty.textContent = "まだ登録がありません。下のフォームから追加できます。";
+          list.appendChild(empty);
+          return;
+        }
+
+        customFavs.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.className = "fav-item";
+
+          var direct = isHttpUrl(item.target);
+          var link = document.createElement("a");
+          link.className = "fav-link";
+          link.href = direct ? item.target : buildYouTubeUrl(item.target);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          var name = document.createElement("span");
+          name.className = "fav-name";
+          name.textContent = item.name;
+
+          var sub = document.createElement("span");
+          sub.className = "fav-sub";
+          sub.textContent = direct ? "🔗 " + item.target : "🔍 " + item.target;
+
+          link.appendChild(name);
+          link.appendChild(sub);
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-btn";
+          delBtn.textContent = "×";
+          delBtn.setAttribute("aria-label", item.name + "を削除");
+          delBtn.addEventListener("click", function () {
+            customFavs.splice(idx, 1);
+            saveFavs();
+            renderFavList();
+            showToast("お気に入りから削除しました");
+          });
+
+          row.appendChild(link);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+      }
+
+      /* =========================================================
+         5. ボタンイベント設定
+         ========================================================= */
+      function bindEvents() {
+        document.getElementById("shuffleAllBtn").addEventListener("click", function () {
+          GENRES.forEach(function (g) {
+            var cur = queryIndices[g.id] || 0;
+            var next = Math.floor(Math.random() * g.queries.length);
+            if (next === cur) next = (cur + 1) % g.queries.length;
+            queryIndices[g.id] = next;
+          });
+          renderGenreGrid();
+          showToast("🔄 全24ジャンルのワードを変更");
+        });
+
+        document.getElementById("randomPlayBtn").addEventListener("click", function () {
+          var pool = getVisibleGenres();
+          if (pool.length === 0) pool = GENRES;
+          var picked = pool[Math.floor(Math.random() * pool.length)];
+          var query = picked.queries[Math.floor(Math.random() * picked.queries.length)];
+          showToast("🎲 " + picked.emoji + " " + picked.name);
+          window.open(buildYouTubeUrl(query), "_blank", "noopener,noreferrer");
+        });
+
+        document.getElementById("favForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var nameInput = document.getElementById("favNameInput");
+          var targetInput = document.getElementById("favTargetInput");
+          var name = nameInput.value.trim();
+          var target = targetInput.value.trim();
+          if (!name || !target) return;
+
+          customFavs.unshift({ name: name, target: target });
+          saveFavs();
+          renderFavList();
+          nameInput.value = "";
+          targetInput.value = "";
+          showToast("★ お気に入りに追加しました");
+        });
+
+        document.getElementById("dlManifestBtn").addEventListener("click", function () {
+          try {
+            var manifestObj = {
+              name: "Work BGM Launcher",
+              short_name: "Work BGM",
+              start_url: "./index.html",
+              scope: "./",
+              display: "standalone",
+              background_color: "#0f172a",
+              theme_color: "#0f172a",
+              icons: [
+                {
+                  src: "./icon-512.png",
+                  sizes: "512x512",
+                  type: "image/png",
+                  purpose: "any maskable"
+                }
+              ]
+            };
+            var blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: "application/manifest+json" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "manifest.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast("📄 manifest.json を保存しました");
+          } catch (err) {
+            showToast("保存に失敗しました");
+          }
+        });
+
+        document.getElementById("dlIconBtn").addEventListener("click", function () {
+          try {
+            generatePngIcon(512, function (dataUrl) {
+              if (!dataUrl) {
+                showToast("アイコン生成に失敗しました");
+                return;
+              }
+              var a = document.createElement("a");
+              a.href = dataUrl;
+              a.download = "icon-512.png";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showToast("🖼️ icon-512.png を保存しました");
+            });
+          } catch (err) {
+            showToast("アイコン生成に失敗しました");
+          }
+        });
+      }
+
+      /* =========================================================
+         6. オンデマンド＆動的PWAアセット（UI描画後に安全実行）
+         ========================================================= */
+      var ICON_SVG =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#38bdf8"/>' +
+            '<stop offset="100%" stop-color="#818cf8"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="512" height="512" rx="112" fill="url(#g)"/>' +
+          '<path d="M128 272 A128 128 0 0 1 384 272" fill="none" stroke="#0f172a" stroke-width="36" stroke-linecap="round"/>' +
+          '<rect x="96" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
+          '<rect x="360" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
+          '<rect x="192" y="272" width="28" height="88" rx="14" fill="#0f172a"/>' +
+          '<rect x="242" y="224" width="28" height="136" rx="14" fill="#0f172a"/>' +
+          '<rect x="292" y="256" width="28" height="104" rx="14" fill="#0f172a"/>' +
+        '</svg>';
+
+      function generatePngIcon(size, cb) {
+        try {
+          var img = new Image();
+          var svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
+          img.onload = function () {
+            try {
+              var canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, size, size);
+              cb(canvas.toDataURL("image/png"));
+            } catch (e) {
+              cb("");
+            }
+          };
+          img.onerror = function () { cb(""); };
+          img.src = svgUrl;
+        } catch (e) {
+          cb("");
+        }
+      }
+
+      function injectPwaHeadAssets() {
+        try {
+          var svgHref = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
+          var iconLink = document.createElement("link");
+          iconLink.rel = "icon";
+          iconLink.type = "image/svg+xml";
+          iconLink.href = svgHref;
+          document.head.appendChild(iconLink);
+
+          generatePngIcon(192, function (png192) {
+            try {
+              if (png192) {
+                var appleLink = document.createElement("link");
+                appleLink.rel = "apple-touch-icon";
+                appleLink.sizes = "192x192";
+                appleLink.href = png192;
+                document.head.appendChild(appleLink);
+
+                var dynamicManifest = {
+                  name: "Work BGM Launcher",
+                  short_name: "Work BGM",
+                  start_url: window.location.href,
+                  display: "standalone",
+                  background_color: "#0f172a",
+                  theme_color: "#0f172a",
+                  icons: [
+                    { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" }
+                  ]
+                };
+                var blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
+                var manifestLink = document.createElement("link");
+                manifestLink.rel = "manifest";
+                manifestLink.href = URL.createObjectURL(blob);
+                document.head.appendChild(manifestLink);
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         7. 初期化（まずUIを即時描画し、その後にPWA処理を実行）
+         ========================================================= */
+      loadState();
+      renderFilterBar();
+      renderCategoryBar();
+      renderGenreGrid();
+      renderFavList();
+      bindEvents();
+      injectPwaHeadAssets();
+    })();
+  </script>
+</body>
+</html>
+```
