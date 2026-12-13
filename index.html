@@ -56,7 +56,7 @@
     }
 
     /* =========================================================
-       コンパクトなトップヘッダー（通常フロー配置）
+       トップヘッダー
        ========================================================= */
     .top-header {
       display: flex;
@@ -88,8 +88,6 @@
       font-weight: 800;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .header-actions {
@@ -127,7 +125,7 @@
     }
 
     /* =========================================================
-       横スクロールチップ行（縦スワイプもそのまま通す）
+       横スクロールバー（縦スワイプを妨げない touch-action 指定）
        ========================================================= */
     .chip-row {
       display: flex;
@@ -198,7 +196,7 @@
     }
 
     /* =========================================================
-       24ジャンル レスポンシブグリッド
+       24ジャンル レスポンシブグリッド & 3段構造カード
        ========================================================= */
     .genre-grid {
       display: grid;
@@ -206,6 +204,7 @@
       gap: 10px;
       margin-top: 6px;
       margin-bottom: 20px;
+      align-items: stretch;
     }
 
     @media (min-width: 640px) {
@@ -224,10 +223,8 @@
     .genre-card {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 8px;
-      min-height: 110px;
-      padding: 11px;
+      padding: 12px;
       border-radius: 14px;
       background: #1e293b;
       border: 1px solid #334155;
@@ -242,52 +239,35 @@
       border-color: #fbbf24;
     }
 
+    /* 上段：絵文字（左）＋ アクションボタン（右） */
     .card-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    .card-title-wrap {
-      display: flex;
       align-items: center;
-      gap: 5px;
-      min-width: 0;
-      flex: 1;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .card-emoji {
-      font-size: 18px;
-      line-height: 1.2;
+      font-size: 20px;
+      line-height: 1;
       flex-shrink: 0;
-    }
-
-    .card-name {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 800;
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .card-actions {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid #334155;
       background: #0f172a;
       color: #cbd5e1;
-      font-size: 12px;
+      font-size: 13px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -301,21 +281,35 @@
       background: rgba(251, 191, 36, 0.14);
     }
 
-    .card-query {
+    /* 中段：カード全幅を使ったジャンル名（省略ゼロ） */
+    .card-name {
       margin: 0;
+      width: 100%;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f1f5f9;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* 下段：英語検索ワード（固定高さ・clampなしで見切れゼロ） */
+    .card-query {
+      margin: auto 0 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
-      line-height: 1.35;
+      line-height: 1.4;
+      height: auto;
+      overflow: visible;
+      word-break: break-word;
       color: #94a3b8;
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 6px 7px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      word-break: break-word;
+      padding: 7px 8px;
     }
 
     .empty-msg {
@@ -387,18 +381,14 @@
       font-size: 13px;
       font-weight: 700;
       color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
     }
 
     .fav-sub {
       display: block;
       font-size: 11px;
       color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-all;
       margin-top: 2px;
     }
 
@@ -492,7 +482,7 @@
     }
 
     /* =========================================================
-       トースト通知（非表示時は display: none、表示時も操作を妨げない）
+       トースト通知
        ========================================================= */
     .toast {
       display: none;
@@ -523,7 +513,7 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- コンパクトなトップヘッダー（インラインSVGロゴ） -->
+    <!-- トップヘッダー（インラインSVGアイコン） -->
     <header class="top-header">
       <div class="brand">
         <svg class="brand-svg" viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -555,7 +545,7 @@
     <!-- カテゴリタブバー -->
     <nav id="categoryBar" class="chip-row" aria-label="ジャンルカテゴリ"></nav>
 
-    <!-- 24ジャンルグリッド -->
+    <!-- メインコンテンツ -->
     <main>
       <section id="genreGrid" class="genre-grid" aria-label="作業用BGMジャンル一覧"></section>
 
@@ -619,12 +609,12 @@
         { id: "classic",    label: "定番" },
         { id: "focus",      label: "集中" },
         { id: "electronic", label: "電子" },
-        { id: "world",      label: "民族・他" },
+        { id: "world",      label: "民族・融合" },
         { id: "nature",     label: "環境音" }
       ];
 
       var GENRES = [
-        // 定番
+        // 1. 定番（classic）
         {
           id: "jazz",
           category: "classic",
@@ -697,7 +687,7 @@
             "ambient lofi chill study"
           ]
         },
-        // 集中
+        // 2. 集中（focus）
         {
           id: "game_ost",
           category: "focus",
@@ -758,7 +748,7 @@
             "contemporary classical deep focus"
           ]
         },
-        // 電子
+        // 3. 電子（electronic）
         {
           id: "deep_house",
           category: "electronic",
@@ -768,19 +758,19 @@
             "deep house mix no vocals work",
             "melodic deep house study focus",
             "organic deep house instrumental set",
-            "chill deep house coding mix"
+                        "chill deep house coding session"
           ]
         },
         {
           id: "prog_house",
           category: "electronic",
-          emoji: "🚀",
+          emoji: "🌌",
           name: "プログレハウス",
           queries: [
             "melodic progressive house work mix",
-            "deep progressive house instrumental set",
-            "atmospheric progressive house focus",
-            "chill progressive house coding"
+            "deep progressive house study session",
+            "anjunadeep style mix focus work",
+            "atmospheric progressive house no vocals"
           ]
         },
         {
@@ -789,10 +779,10 @@
           emoji: "🌆",
           name: "シンセウェーブ",
           queries: [
-            "chillwave synthwave work mix no vocals",
-            "ambient synthwave coding focus",
-            "retro space synthwave instrumental",
-            "darksynth cyberpunk focus mix"
+            "chillwave synthwave work mix",
+            "ambient synthwave no vocals study",
+            "retrowave instrumental coding music",
+            "space synthwave deep focus mix"
           ]
         },
         {
@@ -801,37 +791,38 @@
           emoji: "🎛️",
           name: "ミニマルテクノ",
           queries: [
-            "minimal techno focus mix work",
-            "dub techno ambient study set",
-            "hypnotic minimal electronic coding",
-            "ambient idm focus music"
+            "minimal techno focus mix no vocals",
+            "dub techno deep concentration mix",
+            "hypnotic minimal techno study work",
+            "ambient techno instrumental set"
           ]
         },
         {
           id: "liquid_dnb",
           category: "electronic",
-          emoji: "🌊",
+          emoji: "⚡",
           name: "リキッドDnB",
           queries: [
-            "liquid drum and bass instrumental focus",
-            "atmospheric liquid dnb work mix",
-            "chill drum and bass coding no vocals",
-            "intelligent dnb ambient study"
+            "liquid drum and bass instrumental mix",
+            "ambient liquid dnb study focus",
+            "atmospheric dnb no vocals work",
+            "chill liquid drum and bass coding"
           ]
         },
         {
           id: "downtempo",
           category: "electronic",
-          emoji: "🛋️",
+          emoji: "🌙",
           name: "ダウンテンポ",
           queries: [
-            "downtempo electronic chillout work",
-            "psybient psychill focus mix",
-            "ambient trip hop instrumental study",
-            "organic downtempo mix no vocals"
+            "downtempo electronic instrumental mix",
+            "chillout trip hop no vocals study",
+            "psybient psychill focus music mix",
+            "ambient electronica deep work"
           ]
         },
-        // 民族・他
+
+        // 4. 民族・フュージョン（world）
         {
           id: "handpan",
           category: "world",
@@ -839,582 +830,422 @@
           name: "ハンドパン",
           queries: [
             "handpan ambient music deep focus",
-            "solo handpan meditative work",
-            "handpan and nature sounds study",
-            "relaxing hang drum instrumental"
+            "relaxing handpan solo meditation study",
+            "handpan and nature sounds work music",
+            "peaceful handpan instrumental mix"
           ]
         },
         {
           id: "celtic_nordic",
           category: "world",
-          emoji: "🍀",
+          emoji: "🌿",
           name: "ケルト・北欧",
           queries: [
-            "celtic instrumental music study",
-            "nordic ambient folk focus work",
-            "fantasy tavern acoustic instrumental",
-            "irish harp flute peaceful work"
+            "celtic instrumental study focus music",
+            "nordic folk ambient instrumental mix",
+            "peaceful celtic harp flute work music",
+            "fantasy tavern instrumental background"
           ]
         },
         {
-          id: "japanese_inst",
+          id: "japanese_wa",
           category: "world",
           emoji: "🎋",
           name: "和風インスト",
           queries: [
-            "japanese traditional instrumental koto shakuhachi focus",
-            "zen shamisen ambient study music",
-            "japanese lo-fi traditional instrumental",
-            "peaceful kyoto garden instrumental music"
+            "japanese traditional instrumental study",
+            "shamisen koto ambient chill mix",
+            "zen japanese flute shakuhachi focus",
+            "japanese lofi instrumental no vocals"
           ]
         },
         {
           id: "fusion",
           category: "world",
-          emoji: "🎺",
+          emoji: "🎷",
           name: "フュージョン",
           queries: [
-            "japanese jazz fusion instrumental work",
-            "smooth jazz fusion guitar keyboard mix",
-            "funky instrumental jazz fusion coding",
-            "80s jazz fusion instrumental playlist"
+            "instrumental jazz fusion work playlist",
+            "japanese jazz fusion instrumental mix",
+            "smooth funk fusion no vocals study",
+            "chill jazz funk groove background"
           ]
         },
-        // 環境音
+
+        // 5. 環境音（ambient_sound）
         {
           id: "rain_music",
-          category: "nature",
+          category: "ambient_sound",
           emoji: "🌧️",
-          name: "雨×音楽",
+          name: "雨音 × 音楽",
           queries: [
-            "rain ambient guitar focus work",
-            "cyberpunk rain ambient music",
-            "rainy night jazz piano ambient",
-            "thunderstorm soft ambient focus"
+            "rain ambient guitar focus music",
+            "cyberpunk rain ambient no vocals",
+            "soft piano and rain sounds study",
+            "cozy rain jazz cafe background"
           ]
         },
         {
-          id: "nature_sounds",
-          category: "nature",
-          emoji: "🌲",
-          name: "自然音",
+          id: "nature_sound",
+          category: "ambient_sound",
+          emoji: "🔥",
+          name: "自然音・焚き火",
           queries: [
-            "forest birds stream nature sounds work",
-            "crackling fireplace rain sounds study",
-            "ocean waves deep focus white noise",
-            "summer night crickets ambient nature"
+            "crackling fireplace and rain ambience",
+            "forest stream birdsong focus sounds",
+            "heavy rain thunderstorm sleep study",
+            "ocean waves ambient relaxation 3 hours"
           ]
         },
         {
           id: "focus_noise",
-          category: "nature",
-          emoji: "📻",
+          category: "ambient_sound",
+          emoji: "🎧",
           name: "集中ノイズ",
           queries: [
-            "smooth brown noise deep focus",
-            "pink noise for studying concentration",
-            "airplane cabin ambient noise work",
-            "library ambience study sounds"
+            "brown noise deep focus adhd study",
+            "pink noise concentration background",
+            "40hz gamma binaural beats focus",
+            "coffee shop ambience background noise"
           ]
         }
       ];
 
-      /* =========================================================
-         2. 状態管理（localStorage はすべて安全に try/catch 保護）
-         ========================================================= */
-      var STORAGE_FILTER = "work_bgm_filter_v4";
-      var STORAGE_PINS   = "work_bgm_pins_v4";
-      var STORAGE_FAVS   = "work_bgm_favs_v4";
+      var FILTERS = [
+        { id: "long", label: "20分以上", param: "&sp=EgIYAg%3D%3D" },
+        { id: "live", label: "ライブ", param: "&sp=EgJAAQ%3D%3D" },
+        { id: "playlist", label: "プレイリスト", param: "&sp=EgIQAw%3D%3D" },
+        { id: "newest", label: "新着順", param: "&sp=CAI%3D" },
+        { id: "none", label: "指定なし", param: "" }
+      ];
 
-      var activeFilterId = "long";
-      var activeCategoryId = "all";
-      var pinnedIds = {};
-      var customFavs = [];
-      var queryIndices = {};
-      var toastTimer = null;
+      var CATEGORIES = [
+        { id: "all", label: "すべて (24)" },
+        { id: "pinned", label: "★ ピン留め" },
+        { id: "classic", label: "定番" },
+        { id: "focus", label: "集中" },
+        { id: "electronic", label: "電子" },
+        { id: "world", label: "民族・他" },
+        { id: "ambient_sound", label: "環境音" }
+      ];
 
-      for (var i = 0; i < GENRES.length; i++) {
-        queryIndices[GENRES[i].id] = 0;
-      }
+      var state = {
+        filter: "long",
+        category: "all",
+        pinned: [],
+        queryIndices: {},
+        favorites: []
+      };
 
       function loadState() {
         try {
-          var savedFilter = localStorage.getItem(STORAGE_FILTER);
-          if (savedFilter) {
-            for (var f = 0; f < YT_FILTERS.length; f++) {
-              if (YT_FILTERS[f].id === savedFilter) {
-                activeFilterId = savedFilter;
-                break;
-              }
-            }
-          }
+          var savedFilter = localStorage.getItem("wbgm_filter");
+          if (savedFilter) state.filter = savedFilter;
+          var savedPinned = JSON.parse(localStorage.getItem("wbgm_pinned") || "[]");
+          if (Array.isArray(savedPinned)) state.pinned = savedPinned;
+          var savedFavs = JSON.parse(localStorage.getItem("wbgm_favs") || "[]");
+          if (Array.isArray(savedFavs)) state.favorites = savedFavs;
         } catch (e) {}
+      }
 
+      function saveState() {
         try {
-          var savedPins = localStorage.getItem(STORAGE_PINS);
-          if (savedPins) {
-            var arr = JSON.parse(savedPins);
-            if (Array.isArray(arr)) {
-              for (var p = 0; p < arr.length; p++) {
-                pinnedIds[arr[p]] = true;
-              }
-            }
-          }
+          localStorage.setItem("wbgm_filter", state.filter);
+          localStorage.setItem("wbgm_pinned", JSON.stringify(state.pinned));
+          localStorage.setItem("wbgm_favs", JSON.stringify(state.favorites));
         } catch (e) {}
-
-        try {
-          var savedFavs = localStorage.getItem(STORAGE_FAVS);
-          if (savedFavs) {
-            var parsedFavs = JSON.parse(savedFavs);
-            if (Array.isArray(parsedFavs)) {
-              customFavs = parsedFavs;
-            }
-          }
-        } catch (e) {}
-      }
-
-      function saveFilter() {
-        try {
-          localStorage.setItem(STORAGE_FILTER, activeFilterId);
-        } catch (e) {}
-      }
-
-      function savePins() {
-        try {
-          localStorage.setItem(STORAGE_PINS, JSON.stringify(Object.keys(pinnedIds)));
-        } catch (e) {}
-      }
-
-      function saveFavs() {
-        try {
-          localStorage.setItem(STORAGE_FAVS, JSON.stringify(customFavs));
-        } catch (e) {}
-      }
-
-      /* =========================================================
-         3. ユーティリティ
-         ========================================================= */
-      function getActiveFilterSp() {
-        for (var i = 0; i < YT_FILTERS.length; i++) {
-          if (YT_FILTERS[i].id === activeFilterId) return YT_FILTERS[i].sp;
-        }
-        return "";
-      }
-
-      function buildYouTubeUrl(query) {
-        return "https://m.youtube.com/results?search_query=" + encodeURIComponent(query.trim()) + getActiveFilterSp();
-      }
-
-      function isHttpUrl(str) {
-        return /^https?:\/\//i.test(str.trim());
-      }
-
-      function getVisibleGenres() {
-        if (activeCategoryId === "all") return GENRES;
-        if (activeCategoryId === "pinned") {
-          return GENRES.filter(function (g) { return !!pinnedIds[g.id]; });
-        }
-        return GENRES.filter(function (g) { return g.category === activeCategoryId; });
       }
 
       function showToast(msg) {
         var el = document.getElementById("toast");
         if (!el) return;
         el.textContent = msg;
-        el.classList.add("is-show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove("is-show");
-        }, 2000);
+        el.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () {
+          el.style.display = "none";
+        }, 1800);
       }
 
-      /* =========================================================
-         4. UIレンダリング（即時実行）
-         ========================================================= */
-      function renderFilterBar() {
+      function buildYouTubeUrl(query) {
+        var f = FILTERS.find(function (item) { return item.id === state.filter; });
+        var param = f ? f.param : "";
+        return "https://m.youtube.com/results?search_query=" + encodeURIComponent(query) + param;
+      }
+
+      function renderFilters() {
         var bar = document.getElementById("filterBar");
-        bar.innerHTML = "";
-        YT_FILTERS.forEach(function (f) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "filter-chip" + (f.id === activeFilterId ? " is-active" : "");
-          btn.textContent = f.label;
-          btn.addEventListener("click", function () {
-            activeFilterId = f.id;
-            saveFilter();
-            renderFilterBar();
-            renderGenreGrid();
-            renderFavList();
-            showToast("フィルタ: " + f.label);
-          });
-          bar.appendChild(btn);
-        });
+        if (!bar) return;
+        bar.innerHTML = FILTERS.map(function (f) {
+          var active = state.filter === f.id ? " active" : "";
+          return '<button type="button" class="chip' + active + '" data-filter="' + f.id + '">' + f.label + '</button>';
+        }).join("");
       }
 
-      function renderCategoryBar() {
+      function renderCategories() {
         var bar = document.getElementById("categoryBar");
-        bar.innerHTML = "";
-        var pinCount = Object.keys(pinnedIds).length;
-
-        CATEGORIES.forEach(function (cat) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cat-chip" + (cat.id === activeCategoryId ? " is-active" : "");
-
-          var textSpan = document.createElement("span");
-          textSpan.textContent = cat.label;
-          btn.appendChild(textSpan);
-
-          if (cat.id === "pinned") {
-            var countSpan = document.createElement("span");
-            countSpan.className = "cat-count";
-            countSpan.textContent = String(pinCount);
-            btn.appendChild(countSpan);
-          }
-
-          btn.addEventListener("click", function () {
-            activeCategoryId = cat.id;
-            renderCategoryBar();
-            renderGenreGrid();
-          });
-          bar.appendChild(btn);
-        });
+        if (!bar) return;
+        bar.innerHTML = CATEGORIES.map(function (c) {
+          var active = state.category === c.id ? " active" : "";
+          var label = c.id === "pinned" ? "★ ピン留め (" + state.pinned.length + ")" : c.label;
+          return '<button type="button" class="chip' + active + '" data-cat="' + c.id + '">' + label + '</button>';
+        }).join("");
       }
 
-      function renderGenreGrid() {
+      function renderGrid() {
         var grid = document.getElementById("genreGrid");
-        grid.innerHTML = "";
-        var visible = getVisibleGenres();
+        if (!grid) return;
+        var list = GENRES.filter(function (g) {
+          if (state.category === "all") return true;
+          if (state.category === "pinned") return state.pinned.indexOf(g.id) !== -1;
+          return g.category === state.category;
+        });
 
-        if (visible.length === 0) {
-          var empty = document.createElement("div");
-          empty.className = "empty-msg";
-          empty.textContent = "★ ピン留めされたジャンルはまだありません。カードの「☆」をタップして追加できます。";
-          grid.appendChild(empty);
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="empty-msg">★ ボタンをタップしてよく使うジャンルをピン留めできます</div>
+';
           return;
         }
 
-        visible.forEach(function (genre) {
-          var isPinned = !!pinnedIds[genre.id];
-          var currentQuery = genre.queries[queryIndices[genre.id] || 0];
-
-          var card = document.createElement("a");
-          card.href = buildYouTubeUrl(currentQuery);
-          card.target = "_blank";
-          card.rel = "noopener noreferrer";
-          card.className = "genre-card" + (isPinned ? " is-pinned" : "");
-
-          var top = document.createElement("div");
-          top.className = "card-top";
-
-          var titleWrap = document.createElement("div");
-          titleWrap.className = "card-title-wrap";
-
-          var emoji = document.createElement("span");
-          emoji.className = "card-emoji";
-          emoji.textContent = genre.emoji;
-
-          var name = document.createElement("h2");
-          name.className = "card-name";
-          name.textContent = genre.name;
-
-          titleWrap.appendChild(emoji);
-          titleWrap.appendChild(name);
-
-          var actions = document.createElement("div");
-          actions.className = "card-actions";
-
-          var pinBtn = document.createElement("button");
-          pinBtn.type = "button";
-          pinBtn.className = "icon-btn" + (isPinned ? " is-pinned" : "");
-          pinBtn.textContent = isPinned ? "★" : "☆";
-          pinBtn.setAttribute("aria-label", genre.name + "をピン留め");
-          pinBtn.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (pinnedIds[genre.id]) {
-              delete pinnedIds[genre.id];
-              showToast(genre.name + " のピン留め解除");
-            } else {
-              pinnedIds[genre.id] = true;
-              showToast("★ " + genre.name + " をピン留め");
-            }
-            savePins();
-            renderCategoryBar();
-            renderGenreGrid();
-          });
-
-          var rerollBtn = document.createElement("button");
-          rerollBtn.type = "button";
-          rerollBtn.className = "icon-btn";
-          rerollBtn.textContent = "🔄";
-          rerollBtn.setAttribute("aria-label", genre.name + "の検索ワードを変更");
-          rerollBtn.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            queryIndices[genre.id] = (queryIndices[genre.id] + 1) % genre.queries.length;
-            var nextQuery = genre.queries[queryIndices[genre.id]];
-            card.href = buildYouTubeUrl(nextQuery);
-            queryEl.textContent = nextQuery;
-            showToast(genre.name + " のワードを変更");
-          });
-
-          actions.appendChild(pinBtn);
-          actions.appendChild(rerollBtn);
-
-          top.appendChild(titleWrap);
-          top.appendChild(actions);
-
-          var queryEl = document.createElement("p");
-          queryEl.className = "card-query";
-          queryEl.textContent = currentQuery;
-
-          card.appendChild(top);
-          card.appendChild(queryEl);
-          grid.appendChild(card);
-        });
+        grid.innerHTML = list.map(function (g) {
+          var idx = state.queryIndices[g.id] || 0;
+          var q = g.queries[idx % g.queries.length];
+          var url = buildYouTubeUrl(q);
+          var isPinned = state.pinned.indexOf(g.id) !== -1;
+          return (
+            '<div class="card">' +
+              '<a class="card-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+                '<div class="card-top">' +
+                  '<span class="emoji">' + g.emoji + '</span>' +
+                '</div>' +
+                '<div class="genre-name">' + g.name + '</div>' +
+                '<div class="query-box">' + q + '</div>' +
+              '</a>' +
+              '<div class="card-actions">' +
+                '<button type="button" class="icon-btn' + (isPinned ? ' pinned' : '') + '" data-pin="' + g.id + '" aria-label="ピン留め">★</button>' +
+                '<button type="button" class="icon-btn" data-shuffle="' + g.id + '" aria-label="検索ワード変更">🔄</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
       }
 
-      function renderFavList() {
-        var list = document.getElementById("favList");
-        list.innerHTML = "";
-
-        if (customFavs.length === 0) {
-          var empty = document.createElement("p");
-          empty.className = "note-text";
-          empty.textContent = "まだ登録がありません。下のフォームから追加できます。";
-          list.appendChild(empty);
+      function renderFavorites() {
+        var listEl = document.getElementById("favList");
+        if (!listEl) return;
+        if (state.favorites.length === 0) {
+          listEl.innerHTML = "";
           return;
         }
-
-        customFavs.forEach(function (item, idx) {
-          var row = document.createElement("div");
-          row.className = "fav-item";
-
-          var direct = isHttpUrl(item.target);
-          var link = document.createElement("a");
-          link.className = "fav-link";
-          link.href = direct ? item.target : buildYouTubeUrl(item.target);
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-
-          var name = document.createElement("span");
-          name.className = "fav-name";
-          name.textContent = item.name;
-
-          var sub = document.createElement("span");
-          sub.className = "fav-sub";
-          sub.textContent = direct ? "🔗 " + item.target : "🔍 " + item.target;
-
-          link.appendChild(name);
-          link.appendChild(sub);
-
-          var delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "del-btn";
-          delBtn.textContent = "×";
-          delBtn.setAttribute("aria-label", item.name + "を削除");
-          delBtn.addEventListener("click", function () {
-            customFavs.splice(idx, 1);
-            saveFavs();
-            renderFavList();
-            showToast("お気に入りから削除しました");
-          });
-
-          row.appendChild(link);
-          row.appendChild(delBtn);
-          list.appendChild(row);
-        });
+        listEl.innerHTML = state.favorites.map(function (fav, i) {
+          var href = /^https?:\/\//i.test(fav.value) ? fav.value : buildYouTubeUrl(fav.value);
+          return (
+            '<div class="fav-item">' +
+              '<a class="fav-link" href="' + href + '" target="_blank" rel="noopener noreferrer">▶ ' + fav.title + '</a>' +
+              '<button type="button" class="fav-del" data-del-fav="' + i + '">削除</button>' +
+            '</div>'
+          );
+        }).join("");
       }
 
-      /* =========================================================
-         5. ボタンイベント設定
-         ========================================================= */
-      function bindEvents() {
-        document.getElementById("shuffleAllBtn").addEventListener("click", function () {
-          GENRES.forEach(function (g) {
-            var cur = queryIndices[g.id] || 0;
-            var next = Math.floor(Math.random() * g.queries.length);
-            if (next === cur) next = (cur + 1) % g.queries.length;
-            queryIndices[g.id] = next;
-          });
-          renderGenreGrid();
-          showToast("🔄 全24ジャンルのワードを変更");
-        });
-
-        document.getElementById("randomPlayBtn").addEventListener("click", function () {
-          var pool = getVisibleGenres();
-          if (pool.length === 0) pool = GENRES;
-          var picked = pool[Math.floor(Math.random() * pool.length)];
-          var query = picked.queries[Math.floor(Math.random() * picked.queries.length)];
-          showToast("🎲 " + picked.emoji + " " + picked.name);
-          window.open(buildYouTubeUrl(query), "_blank", "noopener,noreferrer");
-        });
-
-        document.getElementById("favForm").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var nameInput = document.getElementById("favNameInput");
-          var targetInput = document.getElementById("favTargetInput");
-          var name = nameInput.value.trim();
-          var target = targetInput.value.trim();
-          if (!name || !target) return;
-
-          customFavs.unshift({ name: name, target: target });
-          saveFavs();
-          renderFavList();
-          nameInput.value = "";
-          targetInput.value = "";
-          showToast("★ お気に入りに追加しました");
-        });
-
-        document.getElementById("dlManifestBtn").addEventListener("click", function () {
-          try {
-            var manifestObj = {
-              name: "Work BGM Launcher",
-              short_name: "Work BGM",
-              start_url: "./index.html",
-              scope: "./",
-              display: "standalone",
-              background_color: "#0f172a",
-              theme_color: "#0f172a",
-              icons: [
-                {
-                  src: "./icon-512.png",
-                  sizes: "512x512",
-                  type: "image/png",
-                  purpose: "any maskable"
-                }
-              ]
-            };
-            var blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: "application/manifest+json" });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement("a");
-            a.href = url;
-            a.download = "manifest.json";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            showToast("📄 manifest.json を保存しました");
-          } catch (err) {
-            showToast("保存に失敗しました");
-          }
-        });
-
-        document.getElementById("dlIconBtn").addEventListener("click", function () {
-          try {
-            generatePngIcon(512, function (dataUrl) {
-              if (!dataUrl) {
-                showToast("アイコン生成に失敗しました");
-                return;
-              }
-              var a = document.createElement("a");
-              a.href = dataUrl;
-              a.download = "icon-512.png";
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              showToast("🖼️ icon-512.png を保存しました");
-            });
-          } catch (err) {
-            showToast("アイコン生成に失敗しました");
-          }
-        });
+      function renderAll() {
+        renderFilters();
+        renderCategories();
+        renderGrid();
+        renderFavorites();
       }
 
-      /* =========================================================
-         6. オンデマンド＆動的PWAアセット（UI描画後に安全実行）
-         ========================================================= */
-      var ICON_SVG =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0%" stop-color="#38bdf8"/>' +
-            '<stop offset="100%" stop-color="#818cf8"/>' +
-          '</linearGradient></defs>' +
-          '<rect width="512" height="512" rx="112" fill="url(#g)"/>' +
-          '<path d="M128 272 A128 128 0 0 1 384 272" fill="none" stroke="#0f172a" stroke-width="36" stroke-linecap="round"/>' +
-          '<rect x="96" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
-          '<rect x="360" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
-          '<rect x="192" y="272" width="28" height="88" rx="14" fill="#0f172a"/>' +
-          '<rect x="242" y="224" width="28" height="136" rx="14" fill="#0f172a"/>' +
-          '<rect x="292" y="256" width="28" height="104" rx="14" fill="#0f172a"/>' +
-        '</svg>';
-
-      function generatePngIcon(size, cb) {
+      function setupPWA() {
         try {
-          var img = new Image();
-          var svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
-          img.onload = function () {
-            try {
-              var canvas = document.createElement("canvas");
-              canvas.width = size;
-              canvas.height = size;
-              var ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, size, size);
-              cb(canvas.toDataURL("image/png"));
-            } catch (e) {
-              cb("");
-            }
+          var canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          var ctx = canvas.getContext("2d");
+          var grad = ctx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, "#38bdf8");
+          grad.addColorStop(1, "#6366f1");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 512, 512, 112);
+          ctx.fill();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 34;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(256, 268, 126, Math.PI, 0, false);
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(102, 248, 54, 116, 24);
+          ctx.roundRect(356, 248, 54, 116, 24);
+          ctx.fill();
+
+          var bars = [
+            { x: 202, y: 278, h: 64 },
+            { x: 244, y: 242, h: 100 },
+            { x: 286, y: 266, h: 76 }
+          ];
+          bars.forEach(function (b) {
+            ctx.beginPath();
+            ctx.roundRect(b.x, b.y, 24, b.h, 12);
+            ctx.fill();
+          });
+
+          var iconDataUrl = canvas.toDataURL("image/png");
+          window._generatedIconUrl = iconDataUrl;
+
+          var appleIcon = document.createElement("link");
+          appleIcon.rel = "apple-touch-icon";
+          appleIcon.href = iconDataUrl;
+          document.head.appendChild(appleIcon);
+
+          var manifestObj = {
+            name: "Work BGM Launcher",
+            short_name: "Work BGM",
+            start_url: location.href,
+            display: "standalone",
+            background_color: "#0b1120",
+            theme_color: "#0b1120",
+            icons: [
+              { src: iconDataUrl, sizes: "192x192", type: "image/png" },
+              { src: iconDataUrl, sizes: "512x512", type: "image/png" }
+            ]
           };
-          img.onerror = function () { cb(""); };
-          img.src = svgUrl;
-        } catch (e) {
-          cb("");
-        }
-      }
-
-      function injectPwaHeadAssets() {
-        try {
-          var svgHref = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
-          var iconLink = document.createElement("link");
-          iconLink.rel = "icon";
-          iconLink.type = "image/svg+xml";
-          iconLink.href = svgHref;
-          document.head.appendChild(iconLink);
-
-          generatePngIcon(192, function (png192) {
-            try {
-              if (png192) {
-                var appleLink = document.createElement("link");
-                appleLink.rel = "apple-touch-icon";
-                appleLink.sizes = "192x192";
-                appleLink.href = png192;
-                document.head.appendChild(appleLink);
-
-                var dynamicManifest = {
-                  name: "Work BGM Launcher",
-                  short_name: "Work BGM",
-                  start_url: window.location.href,
-                  display: "standalone",
-                  background_color: "#0f172a",
-                  theme_color: "#0f172a",
-                  icons: [
-                    { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" }
-                  ]
-                };
-                var blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
-                var manifestLink = document.createElement("link");
-                manifestLink.rel = "manifest";
-                manifestLink.href = URL.createObjectURL(blob);
-                document.head.appendChild(manifestLink);
-              }
-            } catch (e) {}
-          });
+          var blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: "application/manifest+json" });
+          window._generatedManifestUrl = URL.createObjectURL(blob);
+          var manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = window._generatedManifestUrl;
+          document.head.appendChild(manifestLink);
         } catch (e) {}
       }
 
-      /* =========================================================
-         7. 初期化（まずUIを即時描画し、その後にPWA処理を実行）
-         ========================================================= */
+      document.addEventListener("click", function (e) {
+        var filterBtn = e.target.closest("[data-filter]");
+        if (filterBtn) {
+          state.filter = filterBtn.getAttribute("data-filter");
+          saveState();
+          renderFilters();
+          renderGrid();
+          renderFavorites();
+          return;
+        }
+
+        var catBtn = e.target.closest("[data-cat]");
+        if (catBtn) {
+          state.category = catBtn.getAttribute("data-cat");
+          renderCategories();
+          renderGrid();
+          return;
+        }
+
+        var pinBtn = e.target.closest("[data-pin]");
+        if (pinBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var id = pinBtn.getAttribute("data-pin");
+          var pos = state.pinned.indexOf(id);
+          if (pos === -1) {
+            state.pinned.push(id);
+            showToast("★ ピン留めしました");
+          } else {
+            state.pinned.splice(pos, 1);
+            showToast("ピン留めを解除しました");
+          }
+          saveState();
+          renderCategories();
+          renderGrid();
+          return;
+        }
+
+        var shufBtn = e.target.closest("[data-shuffle]");
+        if (shufBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var gid = shufBtn.getAttribute("data-shuffle");
+          state.queryIndices[gid] = (state.queryIndices[gid] || 0) + 1;
+          renderGrid();
+          showToast("検索ワードを切り替えました");
+          return;
+        }
+
+        var delBtn = e.target.closest("[data-del-fav]");
+        if (delBtn) {
+          var idx = parseInt(delBtn.getAttribute("data-del-fav"), 10);
+          state.favorites.splice(idx, 1);
+          saveState();
+          renderFavorites();
+          showToast("削除しました");
+        }
+      });
+
+      document.getElementById("shuffleAllBtn").addEventListener("click", function () {
+        GENRES.forEach(function (g) {
+          state.queryIndices[g.id] = (state.queryIndices[g.id] || 0) + 1;
+        });
+        renderGrid();
+        showToast("全24ジャンルのワードを変更しました");
+      });
+
+      document.getElementById("randomBtn").addEventListener("click", function () {
+        var pool = state.category === "pinned" && state.pinned.length > 0
+          ? GENRES.filter(function (g) { return state.pinned.indexOf(g.id) !== -1; })
+          : GENRES;
+        var g = pool[Math.floor(Math.random() * pool.length)];
+        var q = g.queries[Math.floor(Math.random() * g.queries.length)];
+        window.open(buildYouTubeUrl(q), "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("addFavBtn").addEventListener("click", function () {
+        var titleEl = document.getElementById("favTitleInput");
+        var valEl = document.getElementById("favValueInput");
+        var title = titleEl.value.trim();
+        var value = valEl.value.trim();
+        if (!title || !value) {
+          showToast("表示名とURL/ワードを入力してください");
+          return;
+        }
+        state.favorites.push({ title: title, value: value });
+        saveState();
+        titleEl.value = "";
+        valEl.value = "";
+        renderFavorites();
+        showToast("お気に入りに追加しました");
+      });
+
+      document.getElementById("dlManifestBtn").addEventListener("click", function () {
+        var manifest = {
+          name: "Work BGM Launcher",
+          short_name: "Work BGM",
+          start_url: "./index.html",
+          display: "standalone",
+          background_color: "#0b1120",
+          theme_color: "#0b1120",
+          icons: [
+            { src: "./icon-512.png", sizes: "192x192", type: "image/png" },
+            { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
+          ]
+        };
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }));
+        a.download = "manifest.json";
+        a.click();
+      });
+
+      document.getElementById("dlIconBtn").addEventListener("click", function () {
+        if (!window._generatedIconUrl) return;
+        var a = document.createElement("a");
+        a.href = window._generatedIconUrl;
+        a.download = "icon-512.png";
+        a.click();
+      });
+
       loadState();
-      renderFilterBar();
-      renderCategoryBar();
-      renderGenreGrid();
-      renderFavList();
-      bindEvents();
-      injectPwaHeadAssets();
+      renderAll();
+      setupPWA();
     })();
   </script>
 </body>
 </html>
-```
