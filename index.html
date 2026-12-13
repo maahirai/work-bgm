@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Work BGM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       デザインシステム / カラー変数
+       ========================================= */
+    :root {
+      --bg-base: #0b1120;
+      --bg-card: #151f32;
+      --bg-card-hover: #1b2840;
+      --bg-input: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-focus: #6366f1;
+      --accent-focus-soft: rgba(99, 102, 241, 0.16);
+      --accent-flow: #10b981;
+      --accent-flow-soft: rgba(16, 185, 129, 0.16);
+      --accent-fresh: #f59e0b;
+      --accent-fresh-soft: rgba(245, 158, 11, 0.16);
+      --accent-primary: #38bdf8;
+      --accent-danger: #f43f5e;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* アプリ全体のコンテナ（スマホ最適化・PC中央寄せ） */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+
+    /* =========================================
+       スティッキーヘッダー & フィルタバー
+       ========================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin: 0 -16px 16px;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-subtitle {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* 横スクロール可能なフィルタバー */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:active {
+      transform: scale(0.96);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-primary);
+      color: #082f49;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    /* =========================================
+       クイックアクションボタン
+       ========================================= */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    /* =========================================
+       セクション見出し & ジャンルカード
+       ========================================= */
+    .mode-section {
+      margin-bottom: 26px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .mode-focus .mode-dot { background: var(--accent-focus); box-shadow: 0 0 8px var(--accent-focus); }
+    .mode-flow .mode-dot  { background: var(--accent-flow);  box-shadow: 0 0 8px var(--accent-flow); }
+    .mode-fresh .mode-dot { background: var(--accent-fresh); box-shadow: 0 0 8px var(--accent-fresh); }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .genre-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 14px 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+      overflow: hidden;
+    }
+
+    /* 左端のアクセントバー */
+    .genre-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+    .mode-focus .genre-card::before { background: var(--accent-focus); }
+    .mode-flow .genre-card::before  { background: var(--accent-flow); }
+    .mode-fresh .genre-card::before { background: var(--accent-fresh); }
+
+    .genre-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .genre-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .card-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc {
+      margin: 0 0 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .query-chip {
+      display: inline-block;
+      max-width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cycle-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .cycle-btn:hover {
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .cycle-btn:active {
+      transform: rotate(120deg) scale(0.92);
+    }
+
+    /* =========================================
+       カスタム検索バー
+       ========================================= */
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    /* =========================================
+       マイお気に入り (localStorage)
+       ========================================= */
+    .btn-small {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    .fav-form {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .fav-form.open {
+      display: flex;
+    }
+
+    .fav-hint {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fav-empty {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .fav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 8px 6px 12px;
+    }
+
+    .fav-link {
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--text-primary);
+      padding: 6px 0;
+    }
+
+    .fav-name {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-meta {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-delete {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fav-delete:hover {
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--accent-danger);
+    }
+
+    /* =========================================
+       トースト通知（alertの代替）
+       ========================================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- スティッキーヘッダー -->
+    <header class="app-header">
+      <div class="title-row">
+        <h1 class="app-title">Work BGM</h1>
+        <p class="app-subtitle">歌詞なし・脱マンネリ YouTubeランチャー</p>
+      </div>
+      <!-- YouTube検索フィルタバー -->
+      <nav class="filter-bar" id="filterBar" aria-label="YouTube検索フィルタ"></nav>
+    </header>
+
+    <!-- クイックアクション -->
+    <section class="quick-actions" aria-label="クイック操作">
+      <button type="button" class="btn btn-primary" id="randomPlayBtn">
+        <span>🎲</span> おまかせランダム
+      </button>
+      <button type="button" class="btn btn-secondary" id="shuffleAllBtn">
+        <span>🔀</span> ワード全変更
+      </button>
+    </section>
+
+    <!-- 作業モード別ジャンルリスト -->
+    <main id="modesContainer"></main>
+
+    <!-- カスタム検索バー -->
+    <section class="panel-box" aria-label="カスタム検索">
+      <h2 class="panel-title">🔍 カスタム検索（現在のフィルタを適用）</h2>
+      <form id="customSearchForm">
+        <div class="search-row">
+          <input
+            type="text"
+            id="customSearchInput"
+            class="text-input"
+            placeholder="例: ambient techno, cello study..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0 16px;">検索</button>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="noVocalCheck" checked />
+          <span>ボーカル除外 (<code>-lyrics -vocal</code> を自動付与)</span>
+        </label>
+      </form>
+    </section>
+
+    <!-- マイお気に入り (localStorage保存) -->
+    <section class="panel-box" aria-label="マイお気に入り">
+      <div class="panel-title">
+        <span>⭐ マイお気に入り</span>
+        <button type="button" class="btn-small" id="toggleFavFormBtn">+ 追加</button>
+      </div>
+
+      <form class="fav-form" id="favForm">
+        <input type="text" id="favTitleInput" class="text-input" placeholder="タイトル（例: お気に入りチャンネル）" required />
+        <input type="text" id="favTargetInput" class="text-input" placeholder="YouTubeのURL または 検索キーワード" required />
+        <p class="fav-hint">※ URLなら直接開き、キーワードなら現在のフィルタ付きでYouTube検索します。</p>
+        <button type="submit" class="btn btn-primary" style="min-height: 40px;">保存する</button>
+      </form>
+
+      <div class="fav-list" id="favList"></div>
+    </section>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         1. データ定義（フィルタ & ジャンル別クエリ）
+         ========================================= */
+      const FILTERS = [
+        { id: "long",     label: "20分以上",   sp: "EgIYAg%3D%3D" },
+        { id: "live",     label: "ライブ",     sp: "EgJAAQ%3D%3D" },
+        { id: "playlist", label: "プレイリスト", sp: "EgIQAw%3D%3D" },
+        { id: "newest",   label: "新着順",     sp: "CAI%3D" },
+        { id: "default",  label: "標準",       sp: "" }
+      ];
+
+      const WORK_MODES = [
+        {
+          id: "focus",
+          className: "mode-focus",
+          title: "🧠 深い思考・集中 (Deep Focus)",
+          genres: [
+            {
+              id: "ost",
+              icon: "🎮",
+              name: "ゲーム・映画サントラ (OST)",
+              desc: "長時間の没入を維持する設計。深い集中全般に",
+              queries: [
+                "video game ambient music study",
+                "peaceful jrpg town music mix",
+                "relaxing game soundtrack no vocals",
+                "atmospheric sci-fi movie soundtrack study",
+                "zelda hollow knight ambient music mix"
+              ]
+            },
+            {
+              id: "ambient",
+              icon: "🌌",
+              name: "アンビエント / 宇宙",
+              desc: "ビートを抑えた音の広がり。読書・執筆・設計向け",
+              queries: [
+                "deep focus space ambient",
+                "dark ambient concentration music",
+                "minimal drone ambient study",
+                "floating atmospheric ambient mix",
+                "deep meditative ambient work"
+              ]
+            },
+            {
+              id: "nature",
+              icon: "🌧️",
+              name: "環境音 × インスト",
+              desc: "雨音や焚き火に控えめな楽器。雑音のマスキングに",
+              queries: [
+                "rain ambient guitar focus",
+                "cyberpunk rain ambient no vocals",
+                "fireplace acoustic instrumental study",
+                "night rain minimal electronic ambient",
+                "forest ambience soft instrumental"
+              ]
+            }
+          ]
+        },
+        {
+          id: "flow",
+          className: "mode-flow",
+          title: "⚡ テンポ・単純作業 (Flow & Rhythm)",
+          genres: [
+            {
+              id: "house",
+              icon: "🎧",
+              name: "ディープ / プログレッシブハウス",
+              desc: "一定の四つ打ちでフロー状態へ。眠気覚ましにも",
+              queries: [
+                "deep house mix no vocals",
+                "melodic progressive house work mix",
+                "organic house sunset mix instrumental",
+                "anjunadeep style instrumental mix",
+                "chill progressive house study"
+              ]
+            },
+            {
+              id: "techno",
+              icon: "⚡",
+              name: "ミニマルテクノ / IDM",
+              desc: "反復する電子音で作業テンポを固定。タスク消化に",
+              queries: [
+                "minimal techno focus mix",
+                "ambient idm study playlist",
+                "dub techno deep focus mix",
+                "microhouse minimal work mix",
+                "hypnotic minimal techno instrumental"
+              ]
+            },
+            {
+              id: "synth",
+              icon: "🌆",
+              name: "シンセウェーブ / チルウェーブ",
+              desc: "浮遊感あるレトロシンセ。夜の作業やコーディングに",
+              queries: [
+                "chillwave synthwave work mix",
+                "ambient synthwave no vocals",
+                "blade runner style synthwave study",
+                "retro future chill synth instrumental",
+                "dreamwave instrumental focus mix"
+              ]
+            }
+          ]
+        },
+        {
+          id: "fresh",
+          className: "mode-fresh",
+          title: "🌿 リフレッシュ・気分転換 (Fresh & Organic)",
+          genres: [
+            {
+              id: "postrock",
+              icon: "🎸",
+              name: "ポストロック（インスト）",
+              desc: "ギターとドラムの静と動。推進力がほしい資料作成に",
+              queries: [
+                "instrumental post rock playlist",
+                "ambient post rock study mix",
+                "japanese instrumental math rock study",
+                "cinematic instrumental guitar work",
+                "melodic post rock no vocals"
+              ]
+            },
+            {
+              id: "ethnic",
+              icon: "🪘",
+              name: "ハンドパン / 民族インスト",
+              desc: "心地よい倍音やケルト・北欧の音階で新鮮な刺激を",
+              queries: [
+                "handpan ambient music focus",
+                "celtic instrumental study mix",
+                "nordic folk instrumental work",
+                "acoustic world music instrumental chill",
+                "kora handpan relaxing focus"
+              ]
+            },
+            {
+              id: "beats",
+              icon: "🥁",
+              name: "ビート系（脱定番Lo-Fi）",
+              desc: "定番Lo-Fiに飽きたときのダウンテンポ・ジャズビート",
+              queries: [
+                "downtempo electronic beats no vocals",
+                "trip hop instrumental work mix",
+                "boom bap jazz beats instrumental",
+                "nujabes style instrumental hip hop",
+                "ambient dub beats focus"
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* =========================================
+         2. 状態管理
+         ========================================= */
+      const STORAGE_KEY_FAVS = "work_bgm_favorites_v1";
+      let activeFilterId = "long";
+      const queryIndexMap = {}; // { genreId: currentIndex }
+      let favorites = [];
+      let toastTimer = null;
+
+      // 初期インデックス設定
+      WORK_MODES.forEach(mode => {
+        mode.genres.forEach(genre => {
+          queryIndexMap[genre.id] = 0;
+        });
+      });
+
+      /* =========================================
+         3. ユーティリティ関数
+         ========================================= */
+      function buildYouTubeSearchUrl(query) {
+        const filterObj = FILTERS.find(f => f.id === activeFilterId) || FILTERS[0];
+        const encodedQuery = encodeURIComponent(query.trim()).replace(/%20/g, "+");
+        let url = "https://m.youtube.com/results?search_query=" + encodedQuery;
+        if (filterObj.sp) {
+          url += "&sp=" + filterObj.sp;
+        }
+        return url;
+      }
+
+      function isHttpUrl(str) {
+        return /^https?:\/\//i.test(str.trim());
+      }
+
+      function showToast(message) {
+        const toastEl = document.getElementById("toast");
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_FAVS);
+          favorites = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(favorites)) favorites = [];
+        } catch (err) {
+          favorites = [];
+        }
+      }
+
+      function saveFavorites() {
+        try {
+          localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(favorites));
+        } catch (err) {
+          showToast("保存に失敗しました（ストレージ容量を確認してください）");
+        }
+      }
+
+      /* =========================================
+         4. レンダリング関数
+         ========================================= */
+      function renderFilters() {
+        const bar = document.getElementById("filterBar");
+        bar.innerHTML = "";
+        FILTERS.forEach(filter => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-pill" + (filter.id === activeFilterId ? " active" : "");
+          btn.textContent = filter.label;
+          btn.addEventListener("click", () => {
+            activeFilterId = filter.id;
+            renderFilters();
+            renderModes();
+            renderFavorites();
+            showToast("フィルタを「" + filter.label + "」に変更しました");
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderModes() {
+        const container = document.getElementById("modesContainer");
+        container.innerHTML = "";
+
+        WORK_MODES.forEach(mode => {
+          const section = document.createElement("section");
+          section.className = "mode-section " + mode.className;
+
+          const header = document.createElement("div");
+          header.className = "section-header";
+          header.innerHTML = '<h2 class="section-title"><span class="mode-dot"></span>' + mode.title + "</h2>";
+          section.appendChild(header);
+
+          const list = document.createElement("div");
+          list.className = "card-list";
+
+          mode.genres.forEach(genre => {
+            const currentIdx = queryIndexMap[genre.id] || 0;
+            const currentQuery = genre.queries[currentIdx];
+
+            const card = document.createElement("a");
+            card.className = "genre-card";
+            card.href = buildYouTubeSearchUrl(currentQuery);
+            card.target = "_blank";
+            card.rel = "noopener noreferrer";
+
+            const content = document.createElement("div");
+            content.className = "card-content";
+
+            const top = document.createElement("div");
+            top.className = "card-top";
+            top.innerHTML =
+              '<span class="card-icon">' + genre.icon + '</span>' +
+              '<span class="card-title">' + genre.name + "</span>";
+
+            const desc = document.createElement("p");
+            desc.className = "card-desc";
+            desc.textContent = genre.desc;
+
+            const chip = document.createElement("span");
+            chip.className = "query-chip";
+            chip.textContent = currentQuery;
+
+            content.appendChild(top);
+            content.appendChild(desc);
+            content.appendChild(chip);
+
+            const cycleBtn = document.createElement("button");
+            cycleBtn.type = "button";
+            cycleBtn.className = "cycle-btn";
+            cycleBtn.title = "検索ワードを切り替え";
+            cycleBtn.setAttribute("aria-label", genre.name + "の検索ワードを切り替え");
+            cycleBtn.textContent = "🔄";
+
+            cycleBtn.addEventListener("click", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              queryIndexMap[genre.id] = (queryIndexMap[genre.id] + 1) % genre.queries.length;
+              const nextQuery = genre.queries[queryIndexMap[genre.id]];
+              card.href = buildYouTubeSearchUrl(nextQuery);
+              chip.textContent = nextQuery;
+              showToast(genre.name + "のワードを変更しました");
+            });
+
+            card.appendChild(content);
+            card.appendChild(cycleBtn);
+            list.appendChild(card);
+          });
+
+          section.appendChild(list);
+          container.appendChild(section);
+        });
+      }
+
+      function renderFavorites() {
+        const listEl = document.getElementById("favList");
+        listEl.innerHTML = "";
+
+        if (favorites.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "fav-empty";
+          empty.textContent = "お気に入りのチャンネルURLや検索ワードを登録できます";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        favorites.forEach((fav, index) => {
+          const item = document.createElement("div");
+          item.className = "fav-item";
+
+          const link = document.createElement("a");
+          link.className = "fav-link";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          const isDirectUrl = isHttpUrl(fav.target);
+          link.href = isDirectUrl ? fav.target : buildYouTubeSearchUrl(fav.target);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "fav-name";
+          nameSpan.textContent = fav.title;
+
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "fav-meta";
+          metaSpan.textContent = isDirectUrl ? "🔗 直接リンク" : "🔍 " + fav.target;
+
+          link.appendChild(nameSpan);
+          link.appendChild(metaSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "fav-delete";
+          delBtn.title = "削除";
+          delBtn.setAttribute("aria-label", fav.title + "を削除");
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            favorites.splice(index, 1);
+            saveFavorites();
+            renderFavorites();
+            showToast("お気に入りから削除しました");
+          });
+
+          item.appendChild(link);
+          item.appendChild(delBtn);
+          listEl.appendChild(item);
+        });
+      }
+
+      /* =========================================
+         5. イベントリスナー設定
+         ========================================= */
+      function initEvents() {
+        // ランダム再生ボタン
+        document.getElementById("randomPlayBtn").addEventListener("click", () => {
+          const allGenres = WORK_MODES.flatMap(m => m.genres);
+          const randomGenre = allGenres[Math.floor(Math.random() * allGenres.length)];
+          const randomQuery = randomGenre.queries[Math.floor(Math.random() * randomGenre.queries.length)];
+          const url = buildYouTubeSearchUrl(randomQuery);
+          showToast("🎲 " + randomGenre.name + " を開きます");
+          window.open(url, "_blank", "noopener,noreferrer");
+        });
+
+        // ワード全シャッフルボタン
+        document.getElementById("shuffleAllBtn").addEventListener("click", () => {
+          WORK_MODES.forEach(mode => {
+            mode.genres.forEach(genre => {
+              const current = queryIndexMap[genre.id];
+              let next = Math.floor(Math.random() * genre.queries.length);
+              if (next === current) {
+                next = (current + 1) % genre.queries.length;
+              }
+              queryIndexMap[genre.id] = next;
+            });
+          });
+          renderModes();
+          showToast("🔀 全ジャンルの検索ワードをシャッフルしました");
+        });
+
+        // カスタム検索フォーム
+        document.getElementById("customSearchForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("customSearchInput");
+          const noVocal = document.getElementById("noVocalCheck").checked;
+          const raw = input.value.trim();
+          if (!raw) {
+            showToast("検索キーワードを入力してください");
+            return;
+          }
+          const finalQuery = noVocal ? raw + " -lyrics -vocal" : raw;
+          window.open(buildYouTubeSearchUrl(finalQuery), "_blank", "noopener,noreferrer");
+        });
+
+        // お気に入り追加フォーム開閉
+        const toggleBtn = document.getElementById("toggleFavFormBtn");
+        const favForm = document.getElementById("favForm");
+        toggleBtn.addEventListener("click", () => {
+          const isOpen = favForm.classList.toggle("open");
+          toggleBtn.textContent = isOpen ? "閉じる" : "+ 追加";
+        });
+
+        // お気に入り保存
+        favForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const titleInput = document.getElementById("favTitleInput");
+          const targetInput = document.getElementById("favTargetInput");
+          const title = titleInput.value.trim();
+          const target = targetInput.value.trim();
+          if (!title || !target) return;
+
+          favorites.unshift({ title, target });
+          saveFavorites();
+          renderFavorites();
+
+          titleInput.value = "";
+          targetInput.value = "";
+          favForm.classList.remove("open");
+          toggleBtn.textContent = "+ 追加";
+          showToast("⭐ お気に入りに追加しました");
+        });
+      }
+
+      /* =========================================
+         6. 初期化
+         ========================================= */
+      loadFavorites();
+      renderFilters();
+      renderModes();
+      renderFavorites();
+      initEvents();
+    })();
+  </script>
+</body>
+</html>
