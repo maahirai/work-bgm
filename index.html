@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,7 +13,7 @@
   <style>
     /* =========================================================
        基本リセット & ネイティブ縦スクロール保証
-       html / body に overflow や height 固定を一切指定しない
+       html / body に overflow-x: hidden や height 固定を指定しない
        ========================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -22,7 +22,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #0f172a;
+      background: #0b1120;
       color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
       font-size: 15px;
@@ -52,7 +52,8 @@
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: max(12px, env(safe-area-inset-top)) 12px max(32px, env(safe-area-inset-bottom));
+      overflow-x: clip;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(36px, env(safe-area-inset-bottom));
     }
 
     /* =========================================================
@@ -64,8 +65,8 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #334155;
-      margin-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 10px;
     }
 
     .brand {
@@ -76,10 +77,10 @@
     }
 
     .brand-svg {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
-      border-radius: 8px;
+      border-radius: 9px;
     }
 
     .brand-title {
@@ -102,7 +103,7 @@
       padding: 0 11px;
       border-radius: 9999px;
       border: 1px solid #334155;
-      background: #1e293b;
+      background: #131c31;
       color: #f1f5f9;
       font-size: 12px;
       font-weight: 700;
@@ -119,14 +120,50 @@
     }
 
     .pill-btn-accent {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
       border-color: transparent;
-      color: #0f172a;
+      color: #0b1120;
+    }
+
+    body.live-mode-on .pill-btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #fb923c);
+      color: #0b1120;
     }
 
     /* =========================================================
-       横スクロールバー（縦スワイプを妨げない touch-action 指定）
+       フィルタ & カテゴリ操作エリア
        ========================================================= */
+    .controls-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .filter-group.is-dimmed {
+      opacity: 0.55;
+    }
+
+    .row-label {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: #131c31;
+      border: 1px solid #24324d;
+      border-radius: 6px;
+      padding: 3px 6px;
+      min-width: 54px;
+      text-align: center;
+    }
+
     .chip-row {
       display: flex;
       align-items: center;
@@ -135,8 +172,9 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
-      max-width: 100%;
-      padding: 2px 0 8px;
+      flex: 1;
+      min-width: 0;
+      padding: 2px 0;
     }
 
     .chip-row::-webkit-scrollbar {
@@ -146,63 +184,161 @@
     .filter-chip {
       flex-shrink: 0;
       min-height: 32px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 9999px;
-      border: 1px solid #334155;
-      background: #1e293b;
+      border: 1px solid #24324d;
+      background: #131c31;
       color: #cbd5e1;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .filter-chip.is-active {
       background: #38bdf8;
       border-color: #38bdf8;
-      color: #0f172a;
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    /* 演奏スタイル（生演奏モード）専用ハイライト */
+    .style-chip.is-live-active {
+      background: linear-gradient(135deg, #f59e0b, #fb923c);
+      border-color: #fb923c;
+      color: #0b1120;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .date-chip.is-active {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #ffffff;
       font-weight: 800;
     }
 
     .cat-chip {
       flex-shrink: 0;
-      min-height: 36px;
-      padding: 0 13px;
+      min-height: 34px;
+      padding: 0 12px;
       border-radius: 9999px;
-      border: 1px solid #334155;
-      background: #1e293b;
+      border: 1px solid #24324d;
+      background: #131c31;
       color: #f1f5f9;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .cat-chip.is-active {
-      background: #818cf8;
-      border-color: #818cf8;
-      color: #0f172a;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-color: transparent;
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    .cat-chip.is-live-cat.is-active,
+    body.live-mode-on .cat-chip.is-active {
+      background: linear-gradient(135deg, #f59e0b, #fb923c);
+      border-color: transparent;
+      color: #0b1120;
       font-weight: 800;
     }
 
     .cat-count {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 1px 6px;
       border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.35);
+      background: rgba(11, 17, 32, 0.35);
       color: inherit;
     }
 
+    .date-disabled-note {
+      display: none;
+      font-size: 11px;
+      color: #94a3b8;
+      margin: -2px 0 2px 62px;
+    }
+
+    .date-disabled-note.is-visible {
+      display: block;
+    }
+
+    /* 現在の検索条件サマリーバー */
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #131c31;
+      border: 1px solid #24324d;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    body.live-mode-on .summary-bar {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), #131c31 65%);
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .live-mode-indicator {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    body.live-mode-on .live-mode-indicator {
+      display: inline-flex;
+    }
+
+    .summary-badge {
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    body.live-mode-on .summary-badge {
+      color: #fb923c;
+    }
+
+    .summary-sp {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
     /* =========================================================
-       24ジャンル レスポンシブグリッド & 3段構造カード
+       全30ジャンル レスポンシブグリッド & 3段構造カード
        ========================================================= */
     .genre-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 8px;
       margin-bottom: 20px;
       align-items: stretch;
     }
@@ -221,43 +357,79 @@
     }
 
     .genre-card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 12px;
       border-radius: 14px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: linear-gradient(180deg, #162238 0%, #131c31 100%);
+      border: 1px solid #24324d;
       max-width: 100%;
     }
 
-    .genre-card:active {
-      background: #273549;
+    .genre-card.is-live-card {
+      border-color: rgba(245, 158, 11, 0.48);
+      background: linear-gradient(180deg, #1d2030 0%, #131c31 100%);
     }
 
     .genre-card.is-pinned {
       border-color: #fbbf24;
     }
 
-    /* 上段：絵文字（左）＋ アクションボタン（右） */
+    .card-link {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      height: 100%;
+      border-radius: 14px;
+    }
+
+    .card-link:active {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .genre-card.is-live-card .card-link:active {
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* 上段：絵文字＋LIVEバッジ（左）＋ 右側余白（アクションボタン用） */
     .card-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
+      min-height: 30px;
+      padding-right: 68px;
+      flex-wrap: wrap;
     }
 
     .card-emoji {
-      font-size: 20px;
+      font-size: 21px;
       line-height: 1;
       flex-shrink: 0;
     }
 
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.6);
+      color: #fbbf24;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
     .card-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
       display: flex;
       align-items: center;
       gap: 5px;
-      flex-shrink: 0;
+      z-index: 2;
     }
 
     .icon-btn {
@@ -265,7 +437,7 @@
       height: 30px;
       border-radius: 50%;
       border: 1px solid #334155;
-      background: #0f172a;
+      background: #0b1120;
       color: #cbd5e1;
       font-size: 13px;
       display: inline-flex;
@@ -275,20 +447,24 @@
       padding: 0;
     }
 
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
     .icon-btn.is-pinned {
       color: #fbbf24;
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.14);
     }
 
-    /* 中段：カード全幅を使ったジャンル名（省略ゼロ） */
+    /* 中段：全幅のジャンル名（絶対に「…」見切れさせない） */
     .card-name {
       margin: 0;
       width: 100%;
       font-size: 14.5px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.3;
-      color: #f1f5f9;
+      color: #f8fafc;
       white-space: normal;
       overflow: visible;
       text-overflow: clip;
@@ -296,7 +472,7 @@
       overflow-wrap: break-word;
     }
 
-    /* 下段：英語検索ワード（固定高さ・clampなしで見切れゼロ） */
+    /* 下段：英語検索ワードの全文表示ボックス */
     .card-query {
       margin: auto 0 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -306,10 +482,15 @@
       overflow: visible;
       word-break: break-word;
       color: #94a3b8;
-      background: #0f172a;
-      border: 1px solid #334155;
+      background: #0b1120;
+      border: 1px solid #1e293b;
       border-radius: 8px;
       padding: 7px 8px;
+    }
+
+    .genre-card.is-live-card .card-query {
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #cbd5e1;
     }
 
     .empty-msg {
@@ -317,19 +498,19 @@
       text-align: center;
       padding: 28px 16px;
       border-radius: 14px;
-      background: #1e293b;
+      background: #131c31;
       border: 1px dashed #334155;
       color: #94a3b8;
       font-size: 13px;
     }
 
     /* =========================================================
-       折りたたみセクション（マイお気に入り / PWAファイル書き出し）
+       折りたたみアコーディオン（お気に入り / URL確認 / PWA）
        ========================================================= */
     .accordion {
       border-radius: 14px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #131c31;
+      border: 1px solid #24324d;
       margin-bottom: 12px;
       max-width: 100%;
     }
@@ -343,6 +524,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .accordion summary::-webkit-details-marker {
@@ -350,15 +532,16 @@
     }
 
     .accordion-body {
-      padding: 0 14px 14px;
-      border-top: 1px solid #334155;
+      padding: 12px 14px 14px;
+      border-top: 1px solid #24324d;
     }
 
+    /* お気に入り */
     .fav-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin: 12px 0;
+      margin-bottom: 12px;
     }
 
     .fav-item {
@@ -367,8 +550,8 @@
       gap: 8px;
       padding: 9px 10px;
       border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
+      background: #0b1120;
+      border: 1px solid #24324d;
     }
 
     .fav-link {
@@ -411,7 +594,6 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
     }
 
     .text-input {
@@ -420,7 +602,7 @@
       padding: 8px 11px;
       border-radius: 10px;
       border: 1px solid #334155;
-      background: #0f172a;
+      background: #0b1120;
       color: #f1f5f9;
       font-size: 14px;
     }
@@ -434,22 +616,22 @@
       min-height: 40px;
       border-radius: 10px;
       border: none;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #0f172a;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #0b1120;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .note-text {
-      margin: 10px 0;
+      margin: 0 0 10px;
       font-size: 12px;
       color: #94a3b8;
       line-height: 1.5;
     }
 
     .note-text code {
-      background: #0f172a;
+      background: #0b1120;
       border: 1px solid #334155;
       padding: 1px 5px;
       border-radius: 5px;
@@ -457,32 +639,81 @@
       font-size: 11px;
     }
 
-    .pwa-btns {
+    /* URL生成確認パネル */
+    .preview-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #0b1120;
+      border: 1px solid #24324d;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .preview-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      word-break: break-all;
+    }
+
+    body.live-mode-on .preview-val {
+      color: #fbbf24;
+    }
+
+    .action-btns-2 {
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
     }
 
     @media (min-width: 480px) {
-      .pwa-btns {
+      .action-btns-2 {
         grid-template-columns: 1fr 1fr;
       }
     }
 
-    .pwa-btn {
+    .sec-btn {
       min-height: 40px;
       padding: 0 12px;
       border-radius: 10px;
       border: 1px solid #334155;
-      background: #0f172a;
+      background: #1e293b;
       color: #f1f5f9;
       font-size: 13px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
     }
 
+    .sec-btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-color: transparent;
+      color: #0b1120;
+    }
+
+    body.live-mode-on .sec-btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #fb923c);
+    }
+
     /* =========================================================
-       トースト通知
+       トースト通知（非表示時は display: none で操作を一切遮らない）
        ========================================================= */
     .toast {
       display: none;
@@ -492,10 +723,10 @@
       transform: translateX(-50%);
       pointer-events: none;
       z-index: 50;
-      max-width: 90vw;
+      max-width: 92vw;
       padding: 9px 14px;
       border-radius: 9999px;
-      background: #0f172a;
+      background: #0b1120;
       border: 1px solid #38bdf8;
       color: #f1f5f9;
       font-size: 12px;
@@ -503,7 +734,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    body.live-mode-on .toast {
+      border-color: #f59e0b;
     }
 
     .toast.is-show {
@@ -513,23 +748,23 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- トップヘッダー（インラインSVGアイコン） -->
+    <!-- トップヘッダー（インラインSVGの独自ヘッドホン＋波形アイコン） -->
     <header class="top-header">
       <div class="brand">
-        <svg class="brand-svg" viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="brand-svg" viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="100%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#6366f1" />
             </linearGradient>
           </defs>
           <rect width="64" height="64" rx="14" fill="url(#logoBg)" />
-          <path d="M16 34 A16 16 0 0 1 48 34" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
-          <rect x="12" y="31" width="7" height="16" rx="3.5" fill="#0f172a" />
-          <rect x="45" y="31" width="7" height="16" rx="3.5" fill="#0f172a" />
-          <rect x="24" y="34" width="3.5" height="11" rx="1.75" fill="#0f172a" />
-          <rect x="30.25" y="28" width="3.5" height="17" rx="1.75" fill="#0f172a" />
-          <rect x="36.5" y="32" width="3.5" height="13" rx="1.75" fill="#0f172a" />
+          <path d="M16 34 A16 16 0 0 1 48 34" fill="none" stroke="#0b1120" stroke-width="4.5" stroke-linecap="round" />
+          <rect x="12" y="31" width="7" height="16" rx="3.5" fill="#0b1120" />
+          <rect x="45" y="31" width="7" height="16" rx="3.5" fill="#0b1120" />
+          <rect x="24" y="34" width="3.5" height="11" rx="1.75" fill="#0b1120" />
+          <rect x="30.25" y="28" width="3.5" height="17" rx="1.75" fill="#0b1120" />
+          <rect x="36.5" y="32" width="3.5" height="13" rx="1.75" fill="#0b1120" />
         </svg>
         <h1 class="brand-title">Work BGM</h1>
       </div>
@@ -539,14 +774,43 @@
       </div>
     </header>
 
-    <!-- YouTube フィルタバー -->
-    <nav id="filterBar" class="chip-row" aria-label="YouTube検索フィルタ"></nav>
+    <!-- フィルタ＆カテゴリ操作エリア -->
+    <section class="controls-box" aria-label="検索フィルタとカテゴリ">
+      <!-- Row 1: 演奏スタイル -->
+      <div class="filter-group">
+        <span class="row-label">スタイル</span>
+        <nav id="styleBar" class="chip-row" aria-label="演奏スタイル"></nav>
+      </div>
 
-    <!-- カテゴリタブバー -->
-    <nav id="categoryBar" class="chip-row" aria-label="ジャンルカテゴリ"></nav>
+      <!-- Row 2: 種別・長さ -->
+      <div class="filter-group">
+        <span class="row-label">種別</span>
+        <nav id="typeBar" class="chip-row" aria-label="動画の種別・長さ"></nav>
+      </div>
+
+      <!-- Row 3: 新着期間 -->
+      <div id="dateGroup" class="filter-group">
+        <span class="row-label">新着</span>
+        <nav id="dateBar" class="chip-row" aria-label="アップロード期間"></nav>
+      </div>
+      <div id="dateDisabledNote" class="date-disabled-note">※ ライブ配信・プレイリストでは期間指定なし（期間をタップすると自動で「20分以上」に切替わります）</div>
+
+      <!-- カテゴリバー -->
+      <nav id="categoryBar" class="chip-row" aria-label="ジャンルカテゴリ"></nav>
+
+      <!-- アクティブなフィルタの要約バッジ -->
+      <div class="summary-bar">
+        <div class="summary-left">
+          <span class="live-mode-indicator">🎸 生演奏モードON</span>
+          <span>条件：<strong id="summaryText" class="summary-badge">通常 / Mix・20分以上・期間なし</strong></span>
+        </div>
+        <span id="summarySp" class="summary-sp">sp: EgIYAg==</span>
+      </div>
+    </section>
 
     <!-- メインコンテンツ -->
     <main>
+      <!-- 全30ジャンル 2列グリッド -->
       <section id="genreGrid" class="genre-grid" aria-label="作業用BGMジャンル一覧"></section>
 
       <!-- マイお気に入り（折りたたみ） -->
@@ -558,11 +822,39 @@
         <div class="accordion-body">
           <div id="favList" class="fav-list"></div>
           <form id="favForm" class="fav-form">
-            <input type="text" id="favNameInput" class="text-input" placeholder="名前（例：お気に入りJazz）" required />
+            <input type="text" id="favNameInput" class="text-input" placeholder="タイトル（例：お気に入りLive Session）" required />
             <input type="text" id="favTargetInput" class="text-input" placeholder="YouTube URL または 検索キーワード" required />
-            <p class="note-text">http/https から始まる場合は直接開き、それ以外は選択中のYouTubeフィルタ付きで検索します。</p>
+            <p class="note-text">http/https で始まる場合はそのまま開き、検索キーワードの場合は現在の「種別・新着」フィルタを自動適用して開きます。</p>
             <button type="submit" class="submit-btn">＋ お気に入りに追加</button>
           </form>
+        </div>
+      </details>
+
+      <!-- URL生成確認パネル（折りたたみ） -->
+      <details id="urlPreviewAccordion" class="accordion">
+        <summary>
+          <span>🔗 URL生成確認（現在の条件）</span>
+          <span>▼</span>
+        </summary>
+        <div class="accordion-body">
+          <div class="preview-grid">
+            <div class="preview-row">
+              <span class="preview-label">適用中のスタイル＆条件</span>
+              <span id="previewCondition" class="preview-val">-</span>
+            </div>
+            <div class="preview-row">
+              <span class="preview-label">動的エンコード済み sp パラメータ</span>
+              <span id="previewSp" class="preview-val">-</span>
+            </div>
+            <div class="preview-row">
+              <span class="preview-label">生成されたサンプル実URL（先頭ジャンル）</span>
+              <span id="previewUrl" class="preview-val">-</span>
+            </div>
+          </div>
+          <div class="action-btns-2">
+            <a id="previewOpenBtn" class="sec-btn sec-btn-primary" href="#" target="_blank" rel="noopener noreferrer">▶ テストで開く</a>
+            <button type="button" id="previewCopyBtn" class="sec-btn">📋 URLをコピー</button>
+          </div>
         </div>
       </details>
 
@@ -574,11 +866,11 @@
         </summary>
         <div class="accordion-body">
           <p class="note-text">
-            ホーム画面追加時に全画面アプリとして起動したい場合は、下の2ファイルを保存して GitHub 上の <code>index.html</code> と同じフォルダにアップロードしてください。
+            Braveでホーム画面に追加した際、確実に全画面アプリ（standalone）＋独自アイコンで起動したい場合は、下の2ファイルを保存して GitHub の <code>index.html</code> と同じ階層にアップロードしてください。
           </p>
-          <div class="pwa-btns">
-            <button type="button" id="dlManifestBtn" class="pwa-btn">📄 manifest.json を保存</button>
-            <button type="button" id="dlIconBtn" class="pwa-btn">🖼️ icon-512.png を保存</button>
+          <div class="action-btns-2">
+            <button type="button" id="dlManifestBtn" class="sec-btn">📄 manifest.json を保存</button>
+            <button type="button" id="dlIconBtn" class="sec-btn">🖼️ icon-512.png を保存</button>
           </div>
         </div>
       </details>
@@ -593,28 +885,157 @@
       "use strict";
 
       /* =========================================================
-         1. データ定義（YouTubeフィルタ・カテゴリ・全24ジャンル）
+         1. マスタデータ定義（演奏スタイル・種別・期間・カテゴリ・全30ジャンル）
          ========================================================= */
-      var YT_FILTERS = [
-        { id: "long",     label: "20分以上",   sp: "&sp=EgIYAg%3D%3D" },
-        { id: "live",     label: "ライブ",     sp: "&sp=EgJAAQ%3D%3D" },
-        { id: "playlist", label: "プレイリスト", sp: "&sp=EgIQAw%3D%3D" },
-        { id: "newest",   label: "新着順",     sp: "&sp=CAI%3D" },
-        { id: "none",     label: "指定なし",   sp: "" }
+      var STYLE_MODES = [
+        { id: "normal", label: "🎧 通常 / Mix" },
+        { id: "live",   label: "🎸 生演奏 (Live Session)" }
+      ];
+
+      var TYPE_FILTERS = [
+        { id: "long",     label: "20分以上" },
+        { id: "video",    label: "動画のみ" },
+        { id: "live",     label: "ライブ配信" },
+        { id: "playlist", label: "プレイリスト" },
+        { id: "none",     label: "指定なし" }
+      ];
+
+      var DATE_FILTERS = [
+        { id: "any",   label: "期間なし" },
+        { id: "today", label: "今日" },
+        { id: "week",  label: "今週" },
+        { id: "month", label: "今月" },
+        { id: "year",  label: "今年" }
       ];
 
       var CATEGORIES = [
-        { id: "all",        label: "すべて (24)" },
-        { id: "pinned",     label: "★ ピン留め" },
-        { id: "classic",    label: "定番" },
-        { id: "focus",      label: "集中" },
-        { id: "electronic", label: "電子" },
-        { id: "world",      label: "民族・融合" },
-        { id: "nature",     label: "環境音" }
+        { id: "all",           label: "すべて (30)" },
+        { id: "pinned",        label: "★ ピン留め" },
+        { id: "live_groove",   label: "🎸 生演奏グルーヴ" },
+        { id: "classic",       label: "定番" },
+        { id: "focus",         label: "集中" },
+        { id: "electronic",    label: "電子" },
+        { id: "world",         label: "民族・他" },
+        { id: "ambient_sound", label: "環境音" }
       ];
 
+      // 全30ジャンル（通常 queries 4種 ＋ 生演奏 liveQueries 4種）
       var GENRES = [
-        // 1. 定番（classic）
+        // =======================================================
+        // 生演奏グルーヴ（live_groove）6種
+        // =======================================================
+        {
+          id: "funk_neosoul",
+          category: "live_groove",
+          emoji: "🕺",
+          name: "ファンク・ネオソウル",
+          queries: [
+            "instrumental funk neo soul live session",
+            "vulfpeck cory wong style live jam instrumental",
+            "groove jazz funk band live studio session",
+            "soulful instrumental bass drums live groove"
+          ],
+          liveQueries: [
+            "instrumental funk neo soul live session",
+            "vulfpeck cory wong style live jam instrumental",
+            "groove jazz funk band live studio session",
+            "soulful instrumental bass drums live groove"
+          ]
+        },
+        {
+          id: "studio_live",
+          category: "live_groove",
+          emoji: "🎙️",
+          name: "スタジオライブ",
+          queries: [
+            "tiny desk instrumental jazz funk concert",
+            "kexp instrumental live session full performance",
+            "audiotree live instrumental studio session",
+            "npr tiny desk no vocals groove session"
+          ],
+          liveQueries: [
+            "tiny desk instrumental jazz funk concert",
+            "kexp instrumental live session full performance",
+            "audiotree live instrumental studio session",
+            "npr tiny desk no vocals groove session"
+          ]
+        },
+        {
+          id: "jam_session",
+          category: "live_groove",
+          emoji: "🥁",
+          name: "ジャムセッション",
+          queries: [
+            "instrumental jam band live session groove",
+            "pocket groove drums bass keys live jam",
+            "improvised jazz fusion jam session studio",
+            "live band instrumental groove rehearsal"
+          ],
+          liveQueries: [
+            "instrumental jam band live session groove",
+            "pocket groove drums bass keys live jam",
+            "improvised jazz fusion jam session studio",
+            "live band instrumental groove rehearsal"
+          ]
+        },
+        {
+          id: "live_looping",
+          category: "live_groove",
+          emoji: "🔁",
+          name: "ライブルーピング",
+          queries: [
+            "live looping instrumental groove performance",
+            "guitar synth beatbox live looping session",
+            "fkj style multi instrumentalist live loop set",
+            "chill groove live looping studio session"
+          ],
+          liveQueries: [
+            "live looping instrumental groove performance",
+            "guitar synth beatbox live looping session",
+            "fkj style multi instrumentalist live loop set",
+            "chill groove live looping studio session"
+          ]
+        },
+        {
+          id: "hardware_live",
+          category: "live_groove",
+          emoji: "🎹",
+          name: "ハードウェア生演奏",
+          queries: [
+            "live hardware synth jam melodic house groove",
+            "cercle live electronic performance instrumental",
+            "modular synth live groove session analog",
+            "sp404 mpc live beat set instrumental hip hop"
+          ],
+          liveQueries: [
+            "live hardware synth jam melodic house groove",
+            "cercle live electronic performance instrumental",
+            "modular synth live groove session analog",
+            "sp404 mpc live beat set instrumental hip hop"
+          ]
+        },
+        {
+          id: "orchestra_live",
+          category: "live_groove",
+          emoji: "🎻",
+          name: "オーケストラ生演奏",
+          queries: [
+            "symphony orchestra live concert film game music",
+            "chamber orchestra live performance acoustic hall",
+            "string quartet live studio session instrumental",
+            "big band jazz orchestra live concert instrumental"
+          ],
+          liveQueries: [
+            "symphony orchestra live concert film game music",
+            "chamber orchestra live performance acoustic hall",
+            "string quartet live studio session instrumental",
+            "big band jazz orchestra live concert instrumental"
+          ]
+        },
+
+        // =======================================================
+        // 定番（classic）6種
+        // =======================================================
         {
           id: "jazz",
           category: "classic",
@@ -625,6 +1046,12 @@
             "coffee shop smooth jazz no vocals",
             "dark academia jazz study",
             "cool jazz trumpet saxophone instrumental"
+          ],
+          liveQueries: [
+            "live jazz trio studio session instrumental",
+            "jazz quartet live club performance groove",
+            "tokyo jazz live band instrumental session",
+            "acoustic jazz trio live concert recording"
           ]
         },
         {
@@ -637,6 +1064,12 @@
             "acoustic bossa nova guitar work",
             "rio de janeiro bossa nova instrumental",
             "smooth bossa nova piano study"
+          ],
+          liveQueries: [
+            "bossa nova live acoustic guitar percussion session",
+            "brazilian jazz bossa nova live band instrumental",
+            "rio bossa nova live trio performance groove",
+            "nylon guitar bossa nova live studio recording"
           ]
         },
         {
@@ -649,6 +1082,12 @@
             "minimalist piano focus work",
             "emotional instrumental piano mix",
             "rainy day solo piano concentration"
+          ],
+          liveQueries: [
+            "live solo piano concert acoustic hall recording",
+            "jazz piano trio live session groove",
+            "felt piano live performance intimate studio",
+            "rhodes electric piano live groove session"
           ]
         },
         {
@@ -661,6 +1100,12 @@
             "debussy satie peaceful classical study",
             "string quartet instrumental work",
             "classical music for reading concentration"
+          ],
+          liveQueries: [
+            "classical chamber music live concert performance",
+            "baroque ensemble live acoustic performance",
+            "cello violin duet live recital recording",
+            "symphony orchestra live full concert"
           ]
         },
         {
@@ -673,6 +1118,12 @@
             "peaceful acoustic guitar background work",
             "nylon string guitar ambient focus",
             "solo acoustic guitar relaxing mix"
+          ],
+          liveQueries: [
+            "fingerstyle acoustic guitar live studio session",
+            "acoustic guitar duo live performance groove",
+            "spanish flamenco guitar live instrumental session",
+            "solo acoustic guitar live concert recording"
           ]
         },
         {
@@ -685,9 +1136,18 @@
             "chillhop jazzhop beats work mix",
             "late night lofi beats coding",
             "ambient lofi chill study"
+          ],
+          liveQueries: [
+            "lofi hip hop live band instrumental session",
+            "sp404 live beat set chill lofi groove",
+            "lofi jazz band live studio performance",
+            "mpc finger drumming chill beats live session"
           ]
         },
-        // 2. 集中（focus）
+
+        // =======================================================
+        // 集中（focus）5種
+        // =======================================================
         {
           id: "game_ost",
           category: "focus",
@@ -698,6 +1158,12 @@
             "peaceful rpg town music mix",
             "nintendo relaxing soundtrack focus",
             "video game music for deep work"
+          ],
+          liveQueries: [
+            "video game music live orchestra concert",
+            "video game jazz band live arrangement session",
+            "retro game soundtrack live band performance",
+            "game ost acoustic ensemble live concert"
           ]
         },
         {
@@ -710,6 +1176,12 @@
             "epic instrumental soundtrack study no vocals",
             "calm movie soundtrack piano strings",
             "sci fi ambient film score concentration"
+          ],
+          liveQueries: [
+            "film score live symphony orchestra concert",
+            "hans zimmer joe hisaishi style live orchestra",
+            "cinematic strings live studio orchestra session",
+            "movie soundtrack live chamber performance"
           ]
         },
         {
@@ -722,6 +1194,12 @@
             "floating ambient soundscape work",
             "dark ambient concentration study",
             "minimal ambient drone deep work"
+          ],
+          liveQueries: [
+            "ambient modular synth live performance session",
+            "live ambient guitar pedalboard performance",
+            "analog synth space ambient live recording",
+            "ambient soundscape live hardware set"
           ]
         },
         {
@@ -734,6 +1212,12 @@
             "ambient post rock focus work",
             "melodic post rock no vocals mix",
             "atmospheric post rock concentration"
+          ],
+          liveQueries: [
+            "instrumental post rock live session kexp audiotree",
+            "math rock post rock band live studio performance",
+            "toe explosions in the sky style live set",
+            "ambient post rock live concert full set"
           ]
         },
         {
@@ -746,9 +1230,18 @@
             "modern classical piano cello study",
             "minimalist orchestral ambient work",
             "contemporary classical deep focus"
+          ],
+          liveQueries: [
+            "neoclassical piano strings live concert session",
+            "nils frahm olafur arnalds style live performance",
+            "modern classical ensemble live studio recording",
+            "minimalist piano cello live concert"
           ]
         },
-        // 3. 電子（electronic）
+
+        // =======================================================
+        // 電子（electronic）6種
+        // =======================================================
         {
           id: "deep_house",
           category: "electronic",
@@ -759,18 +1252,30 @@
             "melodic deep house study focus",
             "organic deep house instrumental set",
             "chill deep house coding mix"
+          ],
+          liveQueries: [
+            "deep house live dj set cercle scenic location",
+            "organic deep house live instruments dj set",
+            "melodic deep house live hardware set",
+            "live sax trumpet deep house dj set groove"
           ]
         },
         {
           id: "prog_house",
           category: "electronic",
-          emoji: "🌊",
+          emoji: "🌠",
           name: "プログレハウス",
           queries: [
             "melodic progressive house work mix",
             "deep progressive house instrumental set",
             "atmospheric progressive house focus",
             "chill progressive house coding"
+          ],
+          liveQueries: [
+            "progressive house live dj set cercle anjunadeep",
+            "melodic progressive house live hybrid set",
+            "live synth progressive house performance",
+            "deep progressive house rooftop live set"
           ]
         },
         {
@@ -783,6 +1288,12 @@
             "ambient synthwave coding focus",
             "retro space synthwave instrumental",
             "darksynth cyberpunk focus mix"
+          ],
+          liveQueries: [
+            "synthwave analog synths live hardware jam",
+            "retrowave live band instrumental performance",
+            "chillwave live synth guitar studio session",
+            "hardware synthwave live set no vocals"
           ]
         },
         {
@@ -795,6 +1306,12 @@
             "dub techno ambient study set",
             "hypnotic minimal electronic coding",
             "ambient idm focus music"
+          ],
+          liveQueries: [
+            "minimal techno live hardware modular set",
+            "dub techno live analog jam session",
+            "hypnotic techno live dawless performance",
+            "live techno boiler room hor berlin set"
           ]
         },
         {
@@ -807,6 +1324,12 @@
             "atmospheric liquid dnb work mix",
             "chill drum and bass coding no vocals",
             "intelligent dnb ambient study"
+          ],
+          liveQueries: [
+            "liquid drum and bass live drummer dj set",
+            "live band drum and bass instrumental groove",
+            "atmospheric dnb live dj performance no mc",
+            "jazz drum and bass live session instrumental"
           ]
         },
         {
@@ -819,9 +1342,18 @@
             "psybient psychill focus mix",
             "ambient trip hop instrumental study",
             "organic downtempo mix no vocals"
+          ],
+          liveQueries: [
+            "downtempo live electronic band session kexp",
+            "trip hop instrumental live band performance",
+            "bonobo tycho style live band full set",
+            "chillout electronic live instruments session"
           ]
         },
-        // 4. 民族・融合（world）
+
+        // =======================================================
+        // 民族・他（world）4種
+        // =======================================================
         {
           id: "handpan",
           category: "world",
@@ -832,18 +1364,30 @@
             "solo handpan meditative work",
             "handpan and nature sounds study",
             "relaxing hang drum instrumental"
+          ],
+          liveQueries: [
+            "handpan solo live acoustic performance nature",
+            "handpan percussion live groove jam session",
+            "live handpan duet outdoor recording",
+            "hang drum live concert meditative groove"
           ]
         },
         {
           id: "celtic_nordic",
           category: "world",
-          emoji: "🍀",
+          emoji: "🌿",
           name: "ケルト・北欧",
           queries: [
             "celtic instrumental music study",
             "nordic ambient folk focus work",
             "fantasy tavern acoustic instrumental",
             "irish harp flute peaceful work"
+          ],
+          liveQueries: [
+            "celtic folk band live instrumental session pub",
+            "nordic folk acoustic ensemble live performance",
+            "irish fiddle flute guitar live groove session",
+            "celtic harp ensemble live concert recording"
           ]
         },
         {
@@ -856,155 +1400,291 @@
             "zen shamisen ambient study music",
             "japanese lofi traditional instrumental",
             "peaceful kyoto garden instrumental music"
+          ],
+          liveQueries: [
+            "shamisen koto live instrumental concert groove",
+            "japanese traditional ensemble live performance",
+            "shakuhachi koto live acoustic session",
+            "wagakki instrumental live band session"
           ]
         },
         {
           id: "fusion",
           category: "world",
-          emoji: "✨",
+          emoji: "🎺",
           name: "フュージョン",
           queries: [
             "japanese jazz fusion instrumental work",
             "smooth jazz fusion guitar keyboard mix",
             "funky instrumental jazz fusion coding",
             "80s jazz fusion instrumental playlist"
+          ],
+          liveQueries: [
+            "japanese jazz fusion live concert casiopea t-square style",
+            "instrumental jazz fusion band live studio groove",
+            "snarky puppy style live studio recording session",
+            "funk jazz fusion live quartet performance"
           ]
         },
-        // 5. 環境音（nature）
+
+        // =======================================================
+        // 環境音（ambient_sound）3種
+        // =======================================================
         {
           id: "rain_music",
-          category: "nature",
+          category: "ambient_sound",
           emoji: "🌧️",
-          name: "雨×音楽",
+          name: "雨音 × 音楽",
           queries: [
             "rain ambient guitar focus work",
             "cyberpunk rain ambient music",
             "rainy night jazz piano ambient",
             "thunderstorm soft ambient focus"
+          ],
+          liveQueries: [
+            "live acoustic piano playing by rainy window",
+            "rainy night live jazz guitar solo recording",
+            "live felt piano rain ambience studio",
+            "cozy acoustic guitar live session rain sounds"
           ]
         },
         {
           id: "nature_fire",
-          category: "nature",
+          category: "ambient_sound",
           emoji: "🔥",
-          name: "自然・焚き火",
+          name: "自然音・焚き火",
           queries: [
             "crackling fireplace rain sounds study",
             "forest birds stream nature sounds work",
             "campfire night forest ambient focus",
             "ocean waves deep focus nature sounds"
+          ],
+          liveQueries: [
+            "binaural live field recording forest river",
+            "live microphone crackling campfire nature night",
+            "real outdoor rain thunderstorm field recording",
+            "binaural ocean waves live beach recording"
           ]
         },
         {
           id: "focus_noise",
-          category: "nature",
-          emoji: "🌀",
+          category: "ambient_sound",
+          emoji: "🌊",
           name: "集中ノイズ",
           queries: [
             "smooth brown noise deep focus",
             "pink noise for studying concentration",
             "airplane cabin ambient noise work",
             "library ambience study sounds"
+          ],
+          liveQueries: [
+            "live binaural cafe ambience recording tokyo paris",
+            "real library study room live ambience recording",
+            "live acoustic singing bowl resonance session",
+            "real train ride window live soundscape recording"
           ]
         }
       ];
 
       /* =========================================================
-         2. 状態管理（localStorage は個別に try/catch 保護）
+         2. YouTube 2026年仕様対応 Protobuf sp エンコーダ
          ========================================================= */
-      var STORAGE_FILTER = "work_bgm_filter_v5";
-      var STORAGE_PINS   = "work_bgm_pins_v5";
-      var STORAGE_FAVS   = "work_bgm_favs_v5";
-
-      var activeFilterId = "long";
-      var activeCategoryId = "all";
-      var pinnedIds = {};
-      var customFavs = [];
-      var queryIndices = {};
-      var toastTimer = null;
-
-      for (var i = 0; i < GENRES.length; i++) {
-        queryIndices[GENRES[i].id] = 0;
+      function bytesToBase64(bytes) {
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
       }
 
-      function loadState() {
-        try {
-          var savedFilter = localStorage.getItem(STORAGE_FILTER);
-          if (savedFilter) {
-            for (var f = 0; f < YT_FILTERS.length; f++) {
-              if (YT_FILTERS[f].id === savedFilter) {
-                activeFilterId = savedFilter;
-                break;
-              }
-            }
+      /**
+       * YouTube検索フィルタ用の Protobuf ベース `sp` パラメータを生成する
+       * Field 2 (0x12) length-delimited submessage:
+       *   - Date (field 1, 0x08): today=2, week=3, month=4, year=5
+       *   - Type (field 2, 0x10): video=1, playlist=3
+       *   - Duration (field 3, 0x18): long(>20m)=2
+       *   - Live stream (field 8, 0x40): live=1
+       */
+      function encodeYouTubeSp(typeId, dateId) {
+        if (typeId === "live") {
+          return bytesToBase64([0x12, 0x02, 0x40, 0x01]); // EgJAAQ==
+        }
+        if (typeId === "playlist") {
+          return bytesToBase64([0x12, 0x02, 0x10, 0x03]); // EgIQAw==
+        }
+
+        var dateMap = { today: 2, week: 3, month: 4, year: 5 };
+        var dateVal = dateMap[dateId];
+        var inner = [];
+
+        if (typeId === "long") {
+          if (dateVal) {
+            inner.push(0x08, dateVal, 0x10, 0x01, 0x18, 0x02);
+          } else {
+            inner.push(0x18, 0x02); // EgIYAg==
           }
-        } catch (e) {}
-
-        try {
-          var savedPins = localStorage.getItem(STORAGE_PINS);
-          if (savedPins) {
-            var arr = JSON.parse(savedPins);
-            if (Array.isArray(arr)) {
-              for (var p = 0; p < arr.length; p++) {
-                pinnedIds[arr[p]] = true;
-              }
-            }
+        } else if (typeId === "video") {
+          if (dateVal) {
+            inner.push(0x08, dateVal, 0x10, 0x01);
+          } else {
+            inner.push(0x10, 0x01); // EgIQAQ==
           }
-        } catch (e) {}
-
-        try {
-          var savedFavs = localStorage.getItem(STORAGE_FAVS);
-          if (savedFavs) {
-            var parsedFavs = JSON.parse(savedFavs);
-            if (Array.isArray(parsedFavs)) {
-              customFavs = parsedFavs;
-            }
+        } else if (typeId === "none") {
+          if (dateVal) {
+            inner.push(0x08, dateVal);
           }
-        } catch (e) {}
+        }
+
+        if (inner.length === 0) {
+          return "";
+        }
+
+        var fullBytes = [0x12, inner.length].concat(inner);
+        return bytesToBase64(fullBytes);
       }
 
-      function saveFilter() {
-        try {
-          localStorage.setItem(STORAGE_FILTER, activeFilterId);
-        } catch (e) {}
-      }
-
-      function savePins() {
-        try {
-          localStorage.setItem(STORAGE_PINS, JSON.stringify(Object.keys(pinnedIds)));
-        } catch (e) {}
-      }
-
-      function saveFavs() {
-        try {
-          localStorage.setItem(STORAGE_FAVS, JSON.stringify(customFavs));
-        } catch (e) {}
+      /**
+       * 最新の state から YouTube モバイル検索URLを組み立てる
+       */
+      function buildYouTubeUrl(query) {
+        var url = new URL("https://m.youtube.com/results");
+        url.searchParams.set("search_query", String(query || "").trim());
+        var sp = encodeYouTubeSp(state.typeFilter, state.uploadDate);
+        if (sp) {
+          url.searchParams.set("sp", sp);
+        }
+        return url.toString();
       }
 
       /* =========================================================
-         3. ユーティリティ
+         3. 状態管理 & localStorage 永続化（try/catch 保護）
          ========================================================= */
-      function getActiveFilterSp() {
-        for (var i = 0; i < YT_FILTERS.length; i++) {
-          if (YT_FILTERS[i].id === activeFilterId) return YT_FILTERS[i].sp;
+      var STORAGE_KEYS = {
+        styleMode:    "wbgm_v7_style",
+        typeFilter:   "wbgm_v7_type",
+        uploadDate:   "wbgm_v7_date",
+        pinned:       "wbgm_v7_pinned",
+        favorites:    "wbgm_v7_favs",
+        queryIndices: "wbgm_v7_qidx"
+      };
+
+      var state = {
+        styleMode: "normal", // 'normal' | 'live'
+        typeFilter: "long",
+        uploadDate: "any",
+        category: "all",
+        pinned: [],
+        favorites: [],
+        queryIndices: {}
+      };
+
+      var toastTimer = null;
+
+      function loadState() {
+        try {
+          var savedStyle = localStorage.getItem(STORAGE_KEYS.styleMode);
+          if (savedStyle === "normal" || savedStyle === "live") {
+            state.styleMode = savedStyle;
+          }
+        } catch (e) {}
+
+        try {
+          var savedType = localStorage.getItem(STORAGE_KEYS.typeFilter);
+          if (savedType && TYPE_FILTERS.some(function (t) { return t.id === savedType; })) {
+            state.typeFilter = savedType;
+          }
+        } catch (e) {}
+
+        try {
+          var savedDate = localStorage.getItem(STORAGE_KEYS.uploadDate);
+          if (savedDate && DATE_FILTERS.some(function (d) { return d.id === savedDate; })) {
+            state.uploadDate = savedDate;
+          }
+        } catch (e) {}
+
+        try {
+          var savedPinned = JSON.parse(localStorage.getItem(STORAGE_KEYS.pinned) || "[]");
+          if (Array.isArray(savedPinned)) {
+            state.pinned = savedPinned;
+          }
+        } catch (e) {}
+
+        try {
+          var savedFavs = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]");
+          if (Array.isArray(savedFavs)) {
+            state.favorites = savedFavs;
+          }
+        } catch (e) {}
+
+        try {
+          var savedQIdx = JSON.parse(localStorage.getItem(STORAGE_KEYS.queryIndices) || "{}");
+          if (savedQIdx && typeof savedQIdx === "object") {
+            state.queryIndices = savedQIdx;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEYS.styleMode, state.styleMode); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.typeFilter, state.typeFilter); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.uploadDate, state.uploadDate); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.pinned, JSON.stringify(state.pinned)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.queryIndices, JSON.stringify(state.queryIndices)); } catch (e) {}
+      }
+
+      /* =========================================================
+         4. ユーティリティ
+         ========================================================= */
+      function isHttpUrl(str) {
+        return /^https?:\/\//i.test(String(str || "").trim());
+      }
+
+      function getStyleLabel(id) {
+        for (var i = 0; i < STYLE_MODES.length; i++) {
+          if (STYLE_MODES[i].id === id) return STYLE_MODES[i].label;
         }
         return "";
       }
 
-      function buildYouTubeUrl(query) {
-        return "https://m.youtube.com/results?search_query=" + encodeURIComponent(query.trim()) + getActiveFilterSp();
+      function getTypeLabel(id) {
+        for (var i = 0; i < TYPE_FILTERS.length; i++) {
+          if (TYPE_FILTERS[i].id === id) return TYPE_FILTERS[i].label;
+        }
+        return "";
       }
 
-      function isHttpUrl(str) {
-        return /^https?:\/\//i.test(str.trim());
+      function getDateLabel(id) {
+        for (var i = 0; i < DATE_FILTERS.length; i++) {
+          if (DATE_FILTERS[i].id === id) return DATE_FILTERS[i].label;
+        }
+        return "";
+      }
+
+      function getGenreById(id) {
+        for (var i = 0; i < GENRES.length; i++) {
+          if (GENRES[i].id === id) return GENRES[i];
+        }
+        return null;
+      }
+
+      /**
+       * 現在の演奏スタイル（通常 / 生演奏）に応じた検索ワードを返す
+       */
+      function getGenreQuery(genre) {
+        var pool = (state.styleMode === "live" && Array.isArray(genre.liveQueries) && genre.liveQueries.length > 0)
+          ? genre.liveQueries
+          : genre.queries;
+        var idx = state.queryIndices[genre.id] || 0;
+        return pool[idx % pool.length];
       }
 
       function getVisibleGenres() {
-        if (activeCategoryId === "all") return GENRES;
-        if (activeCategoryId === "pinned") {
-          return GENRES.filter(function (g) { return !!pinnedIds[g.id]; });
+        if (state.category === "all") return GENRES;
+        if (state.category === "pinned") {
+          return GENRES.filter(function (g) { return state.pinned.indexOf(g.id) !== -1; });
         }
-        return GENRES.filter(function (g) { return g.category === activeCategoryId; });
+        return GENRES.filter(function (g) { return g.category === state.category; });
       }
 
       function showToast(msg) {
@@ -1015,27 +1695,107 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove("is-show");
-        }, 2000);
+        }, 2100);
+      }
+
+      function copyTextFallback(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
       }
 
       /* =========================================================
-         4. UIレンダリング
+         5. UIレンダリング & リアルタイムURL同期
          ========================================================= */
-      function renderFilterBar() {
-        var bar = document.getElementById("filterBar");
+      function applyLiveModeTheme() {
+        document.body.classList.toggle("live-mode-on", state.styleMode === "live");
+      }
+
+      function renderStyleBar() {
+        var bar = document.getElementById("styleBar");
         bar.innerHTML = "";
-        YT_FILTERS.forEach(function (f) {
+        STYLE_MODES.forEach(function (m) {
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "filter-chip" + (f.id === activeFilterId ? " is-active" : "");
-          btn.textContent = f.label;
+          var activeClass = "";
+          if (state.styleMode === m.id) {
+            activeClass = m.id === "live" ? " is-live-active" : " is-active";
+          }
+          btn.className = "filter-chip style-chip" + activeClass;
+          btn.textContent = m.label;
           btn.addEventListener("click", function () {
-            activeFilterId = f.id;
-            saveFilter();
-            renderFilterBar();
+            state.styleMode = m.id;
+            saveState();
+            applyLiveModeTheme();
+            renderStyleBar();
             renderGenreGrid();
-            renderFavList();
-            showToast("フィルタ: " + f.label);
+            updateSummaryAndPreview();
+            showToast(m.id === "live" ? "🎸 生演奏モードON（全ジャンル生演奏ワードに切替）" : "🎧 通常 / Mix モードに切替");
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderTypeBar() {
+        var bar = document.getElementById("typeBar");
+        bar.innerHTML = "";
+        TYPE_FILTERS.forEach(function (t) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-chip" + (state.typeFilter === t.id ? " is-active" : "");
+          btn.textContent = t.label;
+          btn.addEventListener("click", function () {
+            state.typeFilter = t.id;
+            saveState();
+            renderControlsAndSyncUrls();
+            showToast("種別: " + t.label);
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderDateBar() {
+        var bar = document.getElementById("dateBar");
+        var group = document.getElementById("dateGroup");
+        var note = document.getElementById("dateDisabledNote");
+        var isLiveOrPlaylist = (state.typeFilter === "live" || state.typeFilter === "playlist");
+
+        group.classList.toggle("is-dimmed", isLiveOrPlaylist);
+        note.classList.toggle("is-visible", isLiveOrPlaylist);
+
+        bar.innerHTML = "";
+        DATE_FILTERS.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          var isActive = !isLiveOrPlaylist && state.uploadDate === d.id;
+          btn.className = "filter-chip date-chip" + (isActive ? " is-active" : "");
+          btn.textContent = d.label;
+          btn.addEventListener("click", function () {
+            var switchedType = false;
+            if ((state.typeFilter === "live" || state.typeFilter === "playlist") && d.id !== "any") {
+              state.typeFilter = "long";
+              switchedType = true;
+            }
+            state.uploadDate = d.id;
+            saveState();
+            renderControlsAndSyncUrls();
+            if (switchedType) {
+              showToast("期間指定のため種別を「20分以上」に切替えました");
+            } else {
+              showToast("新着期間: " + d.label);
+            }
           });
           bar.appendChild(btn);
         });
@@ -1044,28 +1804,29 @@
       function renderCategoryBar() {
         var bar = document.getElementById("categoryBar");
         bar.innerHTML = "";
-        var pinCount = Object.keys(pinnedIds).length;
-
         CATEGORIES.forEach(function (cat) {
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "cat-chip" + (cat.id === activeCategoryId ? " is-active" : "");
+          btn.className = "cat-chip"
+            + (cat.id === "live_groove" ? " is-live-cat" : "")
+            + (state.category === cat.id ? " is-active" : "");
 
-          var textSpan = document.createElement("span");
-          textSpan.textContent = cat.label;
-          btn.appendChild(textSpan);
+          var labelSpan = document.createElement("span");
+          labelSpan.textContent = cat.label;
+          btn.appendChild(labelSpan);
 
           if (cat.id === "pinned") {
             var countSpan = document.createElement("span");
             countSpan.className = "cat-count";
-            countSpan.textContent = String(pinCount);
+            countSpan.textContent = String(state.pinned.length);
             btn.appendChild(countSpan);
           }
 
           btn.addEventListener("click", function () {
-            activeCategoryId = cat.id;
+            state.category = cat.id;
             renderCategoryBar();
             renderGenreGrid();
+            updateSummaryAndPreview();
           });
           bar.appendChild(btn);
         });
@@ -1085,23 +1846,55 @@
         }
 
         visible.forEach(function (genre) {
-          var isPinned = !!pinnedIds[genre.id];
-          var currentQuery = genre.queries[queryIndices[genre.id] || 0];
+          var isPinned = state.pinned.indexOf(genre.id) !== -1;
+          var isLiveVisual = (state.styleMode === "live" || genre.category === "live_groove");
+          var currentQuery = getGenreQuery(genre);
 
-          var card = document.createElement("a");
-          card.href = buildYouTubeUrl(currentQuery);
-          card.target = "_blank";
-          card.rel = "noopener noreferrer";
-          card.className = "genre-card" + (isPinned ? " is-pinned" : "");
+          var card = document.createElement("article");
+          card.className = "genre-card"
+            + (isLiveVisual ? " is-live-card" : "")
+            + (isPinned ? " is-pinned" : "");
 
-          // 上段：絵文字（左）＋ ピン留め・シャッフル（右）
+          // カード全体のリンク
+          var link = document.createElement("a");
+          link.className = "card-link";
+          link.href = buildYouTubeUrl(currentQuery);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.setAttribute("data-genre-id", genre.id);
+          link.setAttribute("data-query", currentQuery);
+
+          // 上段：絵文字 ＋ 生演奏バッジ
           var top = document.createElement("div");
           top.className = "card-top";
 
           var emoji = document.createElement("span");
           emoji.className = "card-emoji";
           emoji.textContent = genre.emoji;
+          top.appendChild(emoji);
 
+          if (isLiveVisual) {
+            var livePill = document.createElement("span");
+            livePill.className = "live-pill";
+            livePill.textContent = "🎸 LIVE";
+            top.appendChild(livePill);
+          }
+
+          // 中段：全幅のジャンル名
+          var name = document.createElement("h2");
+          name.className = "card-name";
+          name.textContent = genre.name;
+
+          // 下段：英語検索ワード全文
+          var queryBox = document.createElement("p");
+          queryBox.className = "card-query";
+          queryBox.textContent = currentQuery;
+
+          link.appendChild(top);
+          link.appendChild(name);
+          link.appendChild(queryBox);
+
+          // 右上アクションボタン（ピン留め・ワード切替）
           var actions = document.createElement("div");
           actions.className = "card-actions";
 
@@ -1113,51 +1906,43 @@
           pinBtn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (pinnedIds[genre.id]) {
-              delete pinnedIds[genre.id];
-              showToast(genre.name + " のピン留め解除");
-            } else {
-              pinnedIds[genre.id] = true;
+            var pos = state.pinned.indexOf(genre.id);
+            if (pos === -1) {
+              state.pinned.push(genre.id);
               showToast("★ " + genre.name + " をピン留め");
+            } else {
+              state.pinned.splice(pos, 1);
+              showToast(genre.name + " のピン留め解除");
             }
-            savePins();
+            saveState();
             renderCategoryBar();
             renderGenreGrid();
           });
 
-          var rerollBtn = document.createElement("button");
-          rerollBtn.type = "button";
-          rerollBtn.className = "icon-btn";
-          rerollBtn.textContent = "🔄";
-          rerollBtn.setAttribute("aria-label", genre.name + "の検索ワードを変更");
-          rerollBtn.addEventListener("click", function (e) {
+          var shuffleBtn = document.createElement("button");
+          shuffleBtn.type = "button";
+          shuffleBtn.className = "icon-btn";
+          shuffleBtn.textContent = "🔄";
+          shuffleBtn.setAttribute("aria-label", genre.name + "の検索ワードを切替");
+          shuffleBtn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            queryIndices[genre.id] = (queryIndices[genre.id] + 1) % genre.queries.length;
-            var nextQuery = genre.queries[queryIndices[genre.id]];
-            card.href = buildYouTubeUrl(nextQuery);
-            queryEl.textContent = nextQuery;
+            var poolLen = (state.styleMode === "live" ? genre.liveQueries.length : genre.queries.length);
+            state.queryIndices[genre.id] = ((state.queryIndices[genre.id] || 0) + 1) % poolLen;
+            saveState();
+            var nextQuery = getGenreQuery(genre);
+            link.setAttribute("data-query", nextQuery);
+            link.href = buildYouTubeUrl(nextQuery);
+            queryBox.textContent = nextQuery;
+            updateSummaryAndPreview();
             showToast(genre.name + " のワードを変更");
           });
 
           actions.appendChild(pinBtn);
-          actions.appendChild(rerollBtn);
-          top.appendChild(emoji);
-          top.appendChild(actions);
+          actions.appendChild(shuffleBtn);
 
-          // 中段：カード全幅のジャンル名
-          var name = document.createElement("h2");
-          name.className = "card-name";
-          name.textContent = genre.name;
-
-          // 下段：英語検索ワード（全文表示）
-          var queryEl = document.createElement("p");
-          queryEl.className = "card-query";
-          queryEl.textContent = currentQuery;
-
-          card.appendChild(top);
-          card.appendChild(name);
-          card.appendChild(queryEl);
+          card.appendChild(link);
+          card.appendChild(actions);
           grid.appendChild(card);
         });
       }
@@ -1166,7 +1951,7 @@
         var list = document.getElementById("favList");
         list.innerHTML = "";
 
-        if (customFavs.length === 0) {
+        if (state.favorites.length === 0) {
           var empty = document.createElement("p");
           empty.className = "note-text";
           empty.textContent = "まだ登録がありません。下のフォームから追加できます。";
@@ -1174,16 +1959,21 @@
           return;
         }
 
-        customFavs.forEach(function (item, idx) {
+        state.favorites.forEach(function (item, idx) {
           var row = document.createElement("div");
           row.className = "fav-item";
 
           var direct = isHttpUrl(item.target);
           var link = document.createElement("a");
           link.className = "fav-link";
-          link.href = direct ? item.target : buildYouTubeUrl(item.target);
           link.target = "_blank";
           link.rel = "noopener noreferrer";
+          if (direct) {
+            link.href = item.target;
+          } else {
+            link.href = buildYouTubeUrl(item.target);
+            link.setAttribute("data-query", item.target);
+          }
 
           var name = document.createElement("span");
           name.className = "fav-name";
@@ -1202,8 +1992,8 @@
           delBtn.textContent = "×";
           delBtn.setAttribute("aria-label", item.name + "を削除");
           delBtn.addEventListener("click", function () {
-            customFavs.splice(idx, 1);
-            saveFavs();
+            state.favorites.splice(idx, 1);
+            saveState();
             renderFavList();
             showToast("お気に入りから削除しました");
           });
@@ -1214,27 +2004,107 @@
         });
       }
 
+      /**
+       * 画面内の全検索リンク href を最新 state で一括同期する
+       */
+      function syncAllSearchLinks() {
+        var links = document.querySelectorAll("a[data-query]");
+        for (var i = 0; i < links.length; i++) {
+          var gid = links[i].getAttribute("data-genre-id");
+          var q = links[i].getAttribute("data-query");
+          if (gid) {
+            var g = getGenreById(gid);
+            if (g) {
+              q = getGenreQuery(g);
+              links[i].setAttribute("data-query", q);
+            }
+          }
+          if (q) {
+            links[i].href = buildYouTubeUrl(q);
+          }
+        }
+      }
+
+      function updateSummaryAndPreview() {
+        var isLiveOrPlaylist = (state.typeFilter === "live" || state.typeFilter === "playlist");
+        var styleText = state.styleMode === "live" ? "生演奏" : "通常/Mix";
+        var typeText = getTypeLabel(state.typeFilter);
+        var dateText = isLiveOrPlaylist ? "期間指定なし" : getDateLabel(state.uploadDate);
+        var conditionStr = getStyleLabel(state.styleMode) + " × " + typeText + (isLiveOrPlaylist ? "" : (" × " + dateText));
+        var summaryStr = styleText + "・" + typeText + (isLiveOrPlaylist ? "" : ("・" + dateText));
+        var sp = encodeYouTubeSp(state.typeFilter, state.uploadDate);
+
+        var visible = getVisibleGenres();
+        var sampleGenre = visible.length > 0 ? visible[0] : GENRES[0];
+        var sampleQuery = getGenreQuery(sampleGenre);
+        var sampleUrl = buildYouTubeUrl(sampleQuery);
+
+        document.getElementById("summaryText").textContent = summaryStr;
+        document.getElementById("summarySp").textContent = sp ? ("sp: " + sp) : "sp: なし";
+
+        document.getElementById("previewCondition").textContent = conditionStr;
+        document.getElementById("previewSp").textContent = sp || "（なし）";
+        document.getElementById("previewUrl").textContent = sampleUrl;
+
+        var openBtn = document.getElementById("previewOpenBtn");
+        openBtn.href = sampleUrl;
+        openBtn.setAttribute("data-genre-id", sampleGenre.id);
+        openBtn.setAttribute("data-query", sampleQuery);
+      }
+
+      function renderControlsAndSyncUrls() {
+        renderTypeBar();
+        renderDateBar();
+        syncAllSearchLinks();
+        updateSummaryAndPreview();
+      }
+
       /* =========================================================
-         5. ボタンイベント設定
+         6. イベント設定（遷移直前の二重URL書き換え保証を含む）
          ========================================================= */
+      function refreshLinkBeforeNav(e) {
+        var anchor = e.target.closest("a[data-query]");
+        if (!anchor) return;
+        var gid = anchor.getAttribute("data-genre-id");
+        var q = anchor.getAttribute("data-query");
+        if (gid) {
+          var g = getGenreById(gid);
+          if (g) {
+            q = getGenreQuery(g);
+            anchor.setAttribute("data-query", q);
+          }
+        }
+        if (q) {
+          anchor.href = buildYouTubeUrl(q);
+        }
+      }
+
       function bindEvents() {
+        // 二重保証：pointerdown と click の両方で最新 state から href を再計算して上書き
+        document.addEventListener("pointerdown", refreshLinkBeforeNav, true);
+        document.addEventListener("click", refreshLinkBeforeNav, true);
+
         document.getElementById("shuffleAllBtn").addEventListener("click", function () {
           GENRES.forEach(function (g) {
-            var cur = queryIndices[g.id] || 0;
-            var next = Math.floor(Math.random() * g.queries.length);
-            if (next === cur) next = (cur + 1) % g.queries.length;
-            queryIndices[g.id] = next;
+            var poolLen = (state.styleMode === "live" ? g.liveQueries.length : g.queries.length);
+            var cur = state.queryIndices[g.id] || 0;
+            var next = Math.floor(Math.random() * poolLen);
+            if (next === cur) next = (cur + 1) % poolLen;
+            state.queryIndices[g.id] = next;
           });
+          saveState();
           renderGenreGrid();
-          showToast("🔄 全24ジャンルのワードを変更");
+          updateSummaryAndPreview();
+          showToast(state.styleMode === "live" ? "🔄 全30ジャンルの生演奏ワードを変更" : "🔄 全30ジャンルのワードを変更");
         });
 
         document.getElementById("randomPlayBtn").addEventListener("click", function () {
           var pool = getVisibleGenres();
           if (pool.length === 0) pool = GENRES;
           var picked = pool[Math.floor(Math.random() * pool.length)];
-          var query = picked.queries[Math.floor(Math.random() * picked.queries.length)];
-          showToast("🎲 " + picked.emoji + " " + picked.name);
+          var qPool = (state.styleMode === "live" && picked.liveQueries.length > 0) ? picked.liveQueries : picked.queries;
+          var query = qPool[Math.floor(Math.random() * qPool.length)];
+          showToast("🎲 " + picked.emoji + " " + picked.name + (state.styleMode === "live" ? "（生演奏）" : ""));
           window.open(buildYouTubeUrl(query), "_blank", "noopener,noreferrer");
         });
 
@@ -1246,12 +2116,22 @@
           var target = targetInput.value.trim();
           if (!name || !target) return;
 
-          customFavs.unshift({ name: name, target: target });
-          saveFavs();
+          state.favorites.unshift({ name: name, target: target });
+          saveState();
           renderFavList();
           nameInput.value = "";
           targetInput.value = "";
           showToast("★ お気に入りに追加しました");
+        });
+
+        document.getElementById("previewCopyBtn").addEventListener("click", function () {
+          var urlText = document.getElementById("previewUrl").textContent || "";
+          if (!urlText) return;
+          if (copyTextFallback(urlText)) {
+            showToast("📋 URLをコピーしました");
+          } else {
+            showToast("コピーに失敗しました");
+          }
         });
 
         document.getElementById("dlManifestBtn").addEventListener("click", function () {
@@ -1262,8 +2142,8 @@
               start_url: "./index.html",
               scope: "./",
               display: "standalone",
-              background_color: "#0f172a",
-              theme_color: "#0f172a",
+              background_color: "#0b1120",
+              theme_color: "#0b1120",
               icons: [
                 {
                   src: "./icon-512.png",
@@ -1290,19 +2170,18 @@
 
         document.getElementById("dlIconBtn").addEventListener("click", function () {
           try {
-            generatePngIcon(512, function (dataUrl) {
-              if (!dataUrl) {
-                showToast("アイコン生成に失敗しました");
-                return;
-              }
-              var a = document.createElement("a");
-              a.href = dataUrl;
-              a.download = "icon-512.png";
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              showToast("🖼️ icon-512.png を保存しました");
-            });
+            var dataUrl = generateCanvasIcon(512);
+            if (!dataUrl) {
+              showToast("アイコン生成に失敗しました");
+              return;
+            }
+            var a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = "icon-512.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("🖼️ icon-512.png を保存しました");
           } catch (err) {
             showToast("アイコン生成に失敗しました");
           }
@@ -1310,99 +2189,109 @@
       }
 
       /* =========================================================
-         6. 動的PWAアセット生成（UI描画後に安全実行）
+         7. PWA 動的アイコン & Manifest 生成（オフスクリーンCanvas）
          ========================================================= */
-      var ICON_SVG =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0%" stop-color="#38bdf8"/>' +
-            '<stop offset="100%" stop-color="#818cf8"/>' +
-          '</linearGradient></defs>' +
-          '<rect width="512" height="512" rx="112" fill="url(#g)"/>' +
-          '<path d="M128 272 A128 128 0 0 1 384 272" fill="none" stroke="#0f172a" stroke-width="36" stroke-linecap="round"/>' +
-          '<rect x="96" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
-          '<rect x="360" y="248" width="56" height="128" rx="28" fill="#0f172a"/>' +
-          '<rect x="192" y="272" width="28" height="88" rx="14" fill="#0f172a"/>' +
-          '<rect x="242" y="224" width="28" height="136" rx="14" fill="#0f172a"/>' +
-          '<rect x="292" y="256" width="28" height="104" rx="14" fill="#0f172a"/>' +
-        '</svg>';
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
 
-      function generatePngIcon(size, cb) {
+      function generateCanvasIcon(size) {
         try {
-          var img = new Image();
-          var svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
-          img.onload = function () {
-            try {
-              var canvas = document.createElement("canvas");
-              canvas.width = size;
-              canvas.height = size;
-              var ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, size, size);
-              cb(canvas.toDataURL("image/png"));
-            } catch (e) {
-              cb("");
-            }
-          };
-          img.onerror = function () { cb(""); };
-          img.src = svgUrl;
+          var canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          var s = size / 512;
+
+          var grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, "#38bdf8");
+          grad.addColorStop(1, "#6366f1");
+          ctx.fillStyle = grad;
+          drawRoundedRect(ctx, 0, 0, size, size, 112 * s);
+          ctx.fill();
+
+          ctx.strokeStyle = "#0b1120";
+          ctx.lineWidth = 36 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(256 * s, 272 * s, 128 * s, Math.PI, 0, false);
+          ctx.stroke();
+
+          ctx.fillStyle = "#0b1120";
+          drawRoundedRect(ctx, 96 * s, 248 * s, 56 * s, 128 * s, 28 * s);
+          ctx.fill();
+          drawRoundedRect(ctx, 360 * s, 248 * s, 56 * s, 128 * s, 28 * s);
+          ctx.fill();
+
+          drawRoundedRect(ctx, 192 * s, 272 * s, 28 * s, 88 * s, 14 * s);
+          ctx.fill();
+          drawRoundedRect(ctx, 242 * s, 224 * s, 28 * s, 136 * s, 14 * s);
+          ctx.fill();
+          drawRoundedRect(ctx, 292 * s, 256 * s, 28 * s, 104 * s, 14 * s);
+          ctx.fill();
+
+          return canvas.toDataURL("image/png");
         } catch (e) {
-          cb("");
+          return "";
         }
       }
 
       function injectPwaHeadAssets() {
         try {
-          var svgHref = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
-          var iconLink = document.createElement("link");
-          iconLink.rel = "icon";
-          iconLink.type = "image/svg+xml";
-          iconLink.href = svgHref;
-          document.head.appendChild(iconLink);
+          var icon512 = generateCanvasIcon(512);
+          var icon192 = generateCanvasIcon(192);
+          if (!icon512) return;
 
-          generatePngIcon(192, function (png192) {
-            generatePngIcon(512, function (png512) {
-              try {
-                if (png192) {
-                  var appleLink = document.createElement("link");
-                  appleLink.rel = "apple-touch-icon";
-                  appleLink.sizes = "192x192";
-                  appleLink.href = png192;
-                  document.head.appendChild(appleLink);
-                }
-                var icons = [];
-                if (png192) icons.push({ src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
-                if (png512) icons.push({ src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
+          var favLink = document.createElement("link");
+          favLink.rel = "icon";
+          favLink.type = "image/png";
+          favLink.href = icon192 || icon512;
+          document.head.appendChild(favLink);
 
-                if (icons.length > 0) {
-                  var dynamicManifest = {
-                    name: "Work BGM Launcher",
-                    short_name: "Work BGM",
-                    start_url: window.location.href,
-                    display: "standalone",
-                    background_color: "#0f172a",
-                    theme_color: "#0f172a",
-                    icons: icons
-                  };
-                  var blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
-                  var manifestLink = document.createElement("link");
-                  manifestLink.rel = "manifest";
-                  manifestLink.href = URL.createObjectURL(blob);
-                  document.head.appendChild(manifestLink);
-                }
-              } catch (e) {}
-            });
-          });
+          var appleLink = document.createElement("link");
+          appleLink.rel = "apple-touch-icon";
+          appleLink.sizes = "192x192";
+          appleLink.href = icon192 || icon512;
+          document.head.appendChild(appleLink);
+
+          var dynamicManifest = {
+            name: "Work BGM Launcher",
+            short_name: "Work BGM",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#0b1120",
+            theme_color: "#0b1120",
+            icons: [
+              { src: icon192 || icon512, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(dynamicManifest, null, 2)], { type: "application/manifest+json" });
+          var manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
         } catch (e) {}
       }
 
       /* =========================================================
-         7. 初期化
+         8. 初期化
          ========================================================= */
       loadState();
-      renderFilterBar();
+      applyLiveModeTheme();
+      renderStyleBar();
+      renderTypeBar();
+      renderDateBar();
       renderCategoryBar();
       renderGenreGrid();
       renderFavList();
+      updateSummaryAndPreview();
       bindEvents();
       injectPwaHeadAssets();
     })();
